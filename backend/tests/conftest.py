@@ -37,6 +37,13 @@ def setup_test_database():
     asyncio.run(_init())
 
 
+@pytest.fixture(autouse=True)
+def hermetic_test_environment(monkeypatch: pytest.MonkeyPatch):
+    """Ensure test suite runs hermetically offline by default without hitting external APIs."""
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", None)
+
+
 @pytest.fixture
 async def async_client():
     transport = ASGITransport(app=app)

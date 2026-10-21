@@ -34,15 +34,32 @@ async def main():
         print("=" * 65)
         return
 
-    print("\nSending safe 1-token diagnostic probe to Gemini API...")
+    print("\nSending safe diagnostic probe to Google Gemini API (with bounded retries)...")
     result = await provider.verify_connectivity()
 
     print(f"Connection Status  : {result.get('status').upper()}")
+    if "retries_used" in result:
+        print(f"Retries Used       : {result.get('retries_used')}")
     if "latency_ms" in result:
         print(f"Latency            : {result.get('latency_ms')} ms")
     if "http_status" in result:
         print(f"HTTP Status Code   : {result.get('http_status')}")
     print(f"Details            : {result.get('message')}")
+
+    if result.get("status") == "connected":
+        print("\nTesting grounded generation sample with canonical PM-KISAN evidence...")
+        sample_ans = await provider.generate_grounded_response(
+            query="What is the annual benefit amount under PM-KISAN?",
+            retrieved_context="Under PM-KISAN (Pradhan Mantri Kisan Samman Nidhi), eligible farmers receive ₹6,000 per year in three equal installments directly into their bank accounts.",
+        )
+        if sample_ans:
+            print("\nSample Response from Gemini:")
+            print(f"> {sample_ans[:300]}")
+        else:
+            print("\n[NOTE] Generation degraded safely to deterministic offline fallback.")
+    else:
+        print("\n[INFO] Deterministic Grounded Fallback: ACTIVE & AUTHORITATIVE")
+        print("Citizen queries will continue to receive verified, database-grounded answers without interruption.")
     print("=" * 65)
 
 

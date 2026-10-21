@@ -45,8 +45,8 @@ class Settings(BaseSettings):
 
     # External AI / LLM Provider settings
     GEMINI_API_KEY: str | None = None
-    GEMINI_MODEL: str = "gemini-1.5-flash"
-    GEMINI_TIMEOUT_SECONDS: float = 10.0
+    GEMINI_MODEL: str = "gemini-3.8-flash"
+    GEMINI_TIMEOUT_SECONDS: float = 12.0
     GEMINI_TEMPERATURE: float = 0.2
     GEMINI_MAX_OUTPUT_TOKENS: int = 1024
 

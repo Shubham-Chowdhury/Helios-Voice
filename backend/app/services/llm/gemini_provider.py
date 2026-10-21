@@ -1,6 +1,8 @@
-"""Google Gemini LLM Provider with Strict Grounding, Masked Logging, and Graceful Fallback."""
+"""Google Gemini LLM Provider with Strict Grounding, Exponential Backoff, and Graceful Fallback."""
 
+import asyncio
 import logging
+import random
 import time
 from typing import Any
 
@@ -11,6 +13,12 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 GEMINI_API_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+# Transient HTTP errors that should be retried with exponential backoff & jitter
+TRANSIENT_STATUS_CODES = {429, 500, 502, 503, 504}
+
+# Permanent errors that must NOT be retried (fail fast to avoid delaying requests)
+NON_RETRYABLE_STATUS_CODES = {400, 401, 403, 404, 422}
 
 
 def mask_api_key(key: str | None) -> str:
@@ -23,19 +31,42 @@ def mask_api_key(key: str | None) -> str:
     return f"{clean[:4]}...{clean[-4:]}"
 
 
+def calculate_retry_delay(
+    attempt: int,
+    base_delay: float = 1.0,
+    max_delay: float = 4.0,
+    retry_after: str | None = None,
+) -> float:
+    """Calculate exponential backoff delay with jitter, respecting Retry-After where available."""
+    if retry_after:
+        try:
+            val = float(retry_after.strip())
+            if 0.0 < val <= 10.0:
+                return val
+        except (ValueError, TypeError):
+            pass
+    exp_backoff = base_delay * (2 ** attempt)
+    jitter = random.uniform(0.1, 0.4)
+    return min(max_delay, exp_backoff + jitter)
+
+
+_UNSET = object()
+
+
 class GeminiProvider:
     """Backend-only integration with Google Gemini Generative Language REST API."""
 
     def __init__(
         self,
-        api_key: str | None = None,
+        api_key: Any = _UNSET,
         model: str | None = None,
         timeout_seconds: float | None = None,
         temperature: float | None = None,
         max_output_tokens: int | None = None,
+        max_retries: int = 2,
     ):
-        self.api_key = api_key if api_key is not None else settings.GEMINI_API_KEY
-        self.model = model or settings.GEMINI_MODEL or "gemini-1.5-flash"
+        self.api_key = settings.GEMINI_API_KEY if api_key is _UNSET else api_key
+        self.model = model or settings.GEMINI_MODEL or "gemini-3.8-flash"
         self.timeout_seconds = (
             timeout_seconds if timeout_seconds is not None else settings.GEMINI_TIMEOUT_SECONDS
         )
@@ -45,6 +76,7 @@ class GeminiProvider:
         self.max_output_tokens = (
             max_output_tokens if max_output_tokens is not None else settings.GEMINI_MAX_OUTPUT_TOKENS
         )
+        self.max_retries = max_retries
 
     def is_configured(self) -> bool:
         """Check whether a non-placeholder Gemini API key is configured."""
@@ -63,6 +95,7 @@ class GeminiProvider:
     ) -> str | None:
         """Call Gemini to synthesize a natural-language response strictly bounded by retrieved evidence.
 
+        Features bounded retries with exponential backoff for transient 503/429/5xx errors.
         Returns None if provider is unconfigured, times out, or fails, triggering deterministic fallback.
         """
         if not self.is_configured():
@@ -114,38 +147,92 @@ class GeminiProvider:
         }
 
         async def _perform_request(http_client: httpx.AsyncClient) -> str | None:
-            try:
-                resp = await http_client.post(
-                    endpoint,
-                    json=payload,
-                    headers=headers,
-                    timeout=self.timeout_seconds,
-                )
-                if resp.status_code == 200:
-                    data = resp.json()
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts", [])
-                        if parts and "text" in parts[0]:
-                            return parts[0]["text"].strip()
-                else:
+            attempt = 0
+            while attempt <= self.max_retries:
+                try:
+                    resp = await http_client.post(
+                        endpoint,
+                        json=payload,
+                        headers=headers,
+                        timeout=self.timeout_seconds,
+                    )
+
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        candidates = data.get("candidates", [])
+                        if candidates:
+                            parts = candidates[0].get("content", {}).get("parts", [])
+                            if parts and "text" in parts[0]:
+                                return parts[0]["text"].strip()
+                        return None
+
+                    # Fast fail on non-retryable errors
+                    if resp.status_code in NON_RETRYABLE_STATUS_CODES:
+                        logger.warning(
+                            "Gemini API returned non-retryable status %d (%s). Degrading to deterministic fallback.",
+                            resp.status_code,
+                            mask_api_key(self.api_key),
+                        )
+                        return None
+
+                    # Handle transient errors (503 high demand, 429 rate limit, 500 internal)
+                    if resp.status_code in TRANSIENT_STATUS_CODES:
+                        if attempt < self.max_retries:
+                            retry_hdr = resp.headers.get("retry-after") or resp.headers.get("Retry-After")
+                            delay = calculate_retry_delay(attempt, retry_after=retry_hdr)
+                            logger.info(
+                                "Gemini API returned transient %d (attempt %d/%d). Retrying in %.2fs (key: %s)...",
+                                resp.status_code,
+                                attempt + 1,
+                                self.max_retries + 1,
+                                delay,
+                                mask_api_key(self.api_key),
+                            )
+                            await asyncio.sleep(delay)
+                            attempt += 1
+                            continue
+
+                        logger.warning(
+                            "Gemini API transient error %d persisted after %d retries. Degrading to deterministic fallback.",
+                            resp.status_code,
+                            self.max_retries,
+                        )
+                        return None
+
                     logger.warning(
-                        "Gemini API returned non-200 status code: %d (key: %s)",
+                        "Gemini API unexpected status code %d. Degrading to deterministic fallback.",
                         resp.status_code,
+                    )
+                    return None
+
+                except (httpx.TimeoutException, httpx.NetworkError) as exc:
+                    if attempt < self.max_retries:
+                        delay = calculate_retry_delay(attempt)
+                        logger.info(
+                            "Gemini API connection %s (attempt %d/%d). Retrying in %.2fs...",
+                            type(exc).__name__,
+                            attempt + 1,
+                            self.max_retries + 1,
+                            delay,
+                        )
+                        await asyncio.sleep(delay)
+                        attempt += 1
+                        continue
+
+                    logger.warning(
+                        "Gemini API call timed out or network error after %d retries: %s",
+                        self.max_retries,
+                        type(exc).__name__,
+                    )
+                    return None
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning(
+                        "Gemini API call failed with exception: %s (key: %s)",
+                        type(exc).__name__,
                         mask_api_key(self.api_key),
                     )
-            except httpx.TimeoutException:
-                logger.warning(
-                    "Gemini API call timed out after %.1fs (key: %s)",
-                    self.timeout_seconds,
-                    mask_api_key(self.api_key),
-                )
-            except Exception as exc:  # noqa: BLE001
-                logger.warning(
-                    "Gemini API call failed with exception: %s (key: %s)",
-                    type(exc).__name__,
-                    mask_api_key(self.api_key),
-                )
+                    return None
+
             return None
 
         if client is not None:
@@ -178,50 +265,100 @@ class GeminiProvider:
         start = time.perf_counter()
 
         async def _test_call(http_client: httpx.AsyncClient) -> dict[str, Any]:
-            try:
-                resp = await http_client.post(
-                    endpoint,
-                    json=test_payload,
-                    headers=headers,
-                    timeout=self.timeout_seconds,
-                )
-                latency_ms = round((time.perf_counter() - start) * 1000, 2)
-                if resp.status_code == 200:
+            attempt = 0
+            while attempt <= self.max_retries:
+                try:
+                    resp = await http_client.post(
+                        endpoint,
+                        json=test_payload,
+                        headers=headers,
+                        timeout=self.timeout_seconds,
+                    )
+                    latency_ms = round((time.perf_counter() - start) * 1000, 2)
+                    if resp.status_code == 200:
+                        return {
+                            "configured": True,
+                            "status": "connected",
+                            "model": self.model,
+                            "key_masked": mask_api_key(self.api_key),
+                            "latency_ms": latency_ms,
+                            "retries_used": attempt,
+                            "message": "Gemini API authenticated and responding normally.",
+                        }
+
+                    err_data = resp.json().get("error", {}) if resp.headers.get("content-type", "").startswith("application/json") else {}
+                    err_msg = err_data.get("message", f"HTTP {resp.status_code}")
+
+                    # Fast-fail for non-retryable errors (invalid key, bad model name, forbidden)
+                    if resp.status_code in NON_RETRYABLE_STATUS_CODES:
+                        return {
+                            "configured": True,
+                            "status": "error",
+                            "model": self.model,
+                            "key_masked": mask_api_key(self.api_key),
+                            "http_status": resp.status_code,
+                            "latency_ms": latency_ms,
+                            "retries_used": attempt,
+                            "retryable": False,
+                            "message": f"Non-retryable error from Gemini API: {err_msg}",
+                        }
+
+                    # Transient error retry
+                    if resp.status_code in TRANSIENT_STATUS_CODES and attempt < self.max_retries:
+                        retry_hdr = resp.headers.get("retry-after") or resp.headers.get("Retry-After")
+                        delay = calculate_retry_delay(attempt, retry_after=retry_hdr)
+                        await asyncio.sleep(delay)
+                        attempt += 1
+                        continue
+
+                    # Exhausted transient retries
                     return {
                         "configured": True,
-                        "status": "connected",
+                        "status": "transient_unavailable" if resp.status_code in TRANSIENT_STATUS_CODES else "error",
                         "model": self.model,
                         "key_masked": mask_api_key(self.api_key),
+                        "http_status": resp.status_code,
                         "latency_ms": latency_ms,
-                        "message": "Gemini API authenticated and responding normally.",
+                        "retries_used": attempt,
+                        "retryable": resp.status_code in TRANSIENT_STATUS_CODES,
+                        "message": (
+                            f"Gemini API returned HTTP {resp.status_code} ({err_msg}). "
+                            "Spikes in demand or transient errors are handled via deterministic fallback."
+                        ),
                     }
-                err_data = resp.json().get("error", {}) if resp.headers.get("content-type", "").startswith("application/json") else {}
-                err_msg = err_data.get("message", f"HTTP {resp.status_code}")
-                return {
-                    "configured": True,
-                    "status": "error",
-                    "model": self.model,
-                    "key_masked": mask_api_key(self.api_key),
-                    "http_status": resp.status_code,
-                    "latency_ms": latency_ms,
-                    "message": f"Gemini API returned error: {err_msg}",
-                }
-            except httpx.TimeoutException:
-                return {
-                    "configured": True,
-                    "status": "timeout",
-                    "model": self.model,
-                    "key_masked": mask_api_key(self.api_key),
-                    "message": f"Connection timed out after {self.timeout_seconds}s.",
-                }
-            except Exception as exc:  # noqa: BLE001
-                return {
-                    "configured": True,
-                    "status": "error",
-                    "model": self.model,
-                    "key_masked": mask_api_key(self.api_key),
-                    "message": f"Connection failed: {type(exc).__name__}",
-                }
+
+                except (httpx.TimeoutException, httpx.NetworkError) as exc:
+                    if attempt < self.max_retries:
+                        delay = calculate_retry_delay(attempt)
+                        await asyncio.sleep(delay)
+                        attempt += 1
+                        continue
+
+                    return {
+                        "configured": True,
+                        "status": "timeout" if isinstance(exc, httpx.TimeoutException) else "network_error",
+                        "model": self.model,
+                        "key_masked": mask_api_key(self.api_key),
+                        "retries_used": attempt,
+                        "retryable": True,
+                        "message": f"Request failed after {attempt} retries: {type(exc).__name__}",
+                    }
+                except Exception as exc:  # noqa: BLE001
+                    return {
+                        "configured": True,
+                        "status": "error",
+                        "model": self.model,
+                        "key_masked": mask_api_key(self.api_key),
+                        "message": f"Connection test failed: {type(exc).__name__}",
+                    }
+
+            return {
+                "configured": True,
+                "status": "error",
+                "model": self.model,
+                "key_masked": mask_api_key(self.api_key),
+                "message": "Retries exhausted.",
+            }
 
         if client is not None:
             return await _test_call(client)
