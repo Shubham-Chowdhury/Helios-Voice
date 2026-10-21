@@ -13,7 +13,7 @@ backend_path = Path(__file__).resolve().parent.parent
 if str(backend_path) not in sys.path:
     sys.path.insert(0, str(backend_path))
 
-import app.models  # noqa: F401 - ensure all ORM models are registered with Base.metadata
+import app.models
 from app.db.base import Base
 from app.db.session import AsyncSessionLocal, engine
 from app.main import app
