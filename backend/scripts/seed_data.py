@@ -443,8 +443,40 @@ async def seed_rag(session) -> int:
     return summary.total_chunks_indexed
 
 
+REQUIRED_TABLES = {
+    "users",
+    "user_profiles",
+    "consent_audit_records",
+    "schemes",
+    "eligibility_evaluations",
+    "trust_scan_reports",
+    "pulse_updates",
+    "vault_documents",
+    "signal_notifications",
+    "applications",
+    "rag_documents",
+    "rag_chunks",
+}
+
+
+async def verify_tables_exist(session) -> None:
+    from sqlalchemy import inspect
+
+    connection = await session.connection()
+    tables = await connection.run_sync(lambda sync_conn: set(inspect(sync_conn).get_table_names()))
+    missing = REQUIRED_TABLES - tables
+    if missing:
+        raise RuntimeError(
+            f"Database schema is incomplete. Missing required tables: {sorted(missing)}. "
+            f"Please run Alembic migrations first ('alembic upgrade head') before seeding."
+        )
+
+
 async def main():
-    print("Seeding database fixtures...")
+    print("Verifying database schema and seeding database fixtures...")
+    async with AsyncSessionLocal() as session:
+        await verify_tables_exist(session)
+
     async with AsyncSessionLocal() as session, session.begin():
         profiles = await seed_profiles(session)
         await session.flush()

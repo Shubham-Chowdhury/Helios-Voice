@@ -13,18 +13,11 @@ backend_path = Path(__file__).resolve().parent.parent
 if str(backend_path) not in sys.path:
     sys.path.insert(0, str(backend_path))
 
+import app.models  # noqa: F401 - ensure all ORM models are registered with Base.metadata
 from app.db.base import Base
 from app.db.session import AsyncSessionLocal, engine
 from app.main import app
-from app.models.document import DocumentVaultRecord  # noqa: F401
-from app.models.eligibility import EligibilityEvaluationRecord  # noqa: F401
-from app.models.pulse import PulseUpdateRecord  # noqa: F401
-from app.models.rag import RAGChunkRecord, RAGDocumentRecord  # noqa: F401
 from app.models.scheme import SchemeRecord
-from app.models.signals import SignalNotificationRecord  # noqa: F401
-from app.models.track import ApplicationRecord  # noqa: F401
-from app.models.trust_scan import TrustScanReportRecord  # noqa: F401
-from app.models.user import UserProfileRecord, UserRecord  # noqa: F401
 from scripts.seed_data import main as seed_db_main
 
 
