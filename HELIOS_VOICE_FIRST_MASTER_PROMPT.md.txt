@@ -1,0 +1,423 @@
+# HELIOS — VOICE-FIRST GOVERNMENT BENEFITS ASSISTANT
+## Master Implementation Specification
+
+### 1. Mission
+
+Transform the existing Find My Yojna / Helios project into a voice-first, multilingual Indian government-benefits assistant.
+
+The experience must be radically simpler than a conventional dashboard. A citizen opens the app, hears a greeting, speaks in their language, answers a few conversational questions, and receives relevant government schemes with explanations and official source links.
+
+Build the complete application, not just a design prototype or a plan.
+
+The project must include:
+- A voice-first onboarding experience.
+- Automatic language detection and language-consistent speech.
+- Consent-based document processing.
+- A curated catalog of at least 50 individually documented government schemes.
+- A functional RAG pipeline grounded in scheme source documents.
+- Deterministic eligibility matching.
+- A conversational assistant and contextual results.
+- Persistent profiles and application tracking.
+- Security, tests, documentation, and local run instructions.
+
+### 2. Protect and reuse the existing work
+
+Before implementation:
+
+1. Inspect the existing Helios backend, Find My Yojna frontend, API contracts, database models, RAG modules, tests, configuration, and documentation.
+2. Treat the previous repository as a reference implementation.
+3. Create the new project in a separate directory or a separate Git repository. Do not overwrite or modify the original repository.
+4. Reuse compatible, tested code instead of unnecessarily rewriting it.
+5. Preserve working eligibility logic, security controls, source provenance, API response contracts, and RAG capabilities.
+6. Audit every claimed integration and distinguish real implementations from mocks, fixtures, and placeholders.
+7. Document architecture decisions and the migration strategy.
+
+Do not copy secrets, local environment files, generated credentials, or sensitive user records into the new project.
+
+### 3. Product experience: one assistant, no conventional dashboard
+
+The primary screen must be a minimal, mobile-first conversational interface.
+
+Do not display a conventional home dashboard, bottom navigation bar, separate Discover page, Profile page, or Track page as the primary navigation model.
+
+The screen should contain:
+- A restrained, premium visual design using the existing warm ivory and blue visual direction where suitable.
+- A prominent animated AI voice orb in the center.
+- A concise greeting or current conversational question.
+- Live speech transcription, with an option to correct recognition errors.
+- A microphone/listening indicator.
+- Clear speaking, processing, responding, and error states.
+- A contextual document-upload control associated with the assistant.
+- Scheme cards, document checklists, or application information only when relevant to the conversation.
+- A small settings control for language, privacy, audio, and account options.
+- A text-input fallback for users who cannot or do not want to speak.
+
+The interface must be responsive, accessible, lightweight, and usable on low-end smartphones and slower connections.
+
+The voice orb must be a real interactive control, not merely an animation.
+
+### 4. Voice onboarding sequence
+
+Implement this sequence as a resumable state machine. Do not run the entire onboarding sequence blindly without waiting for user responses.
+
+#### Stage A — Welcome
+
+On first visit, play a short Hindi greeting followed by an English greeting.
+
+Suggested Hindi:
+“नमस्ते! सरकारी योजनाओं और लाभों को ढूँढने में मैं आपकी मदद कर सकता हूँ।”
+
+Suggested English:
+“Welcome to Find My Yojna. Speak to me in your preferred language, and I’ll help you find government schemes that may suit you.”
+
+Provide visible text for both messages.
+
+Browser autoplay restrictions must be handled correctly. If audio cannot autoplay, show a clear “Tap to begin” action that starts the welcome sequence.
+
+Do not repeatedly play the welcome on every page render or refresh.
+
+#### Stage B — Detect the language
+
+Invite the user to speak naturally.
+
+Implement language identification using the actual transcription output or a language-identification component.
+
+Support Hindi and English initially, and design the architecture for additional Indian languages.
+
+The system must:
+- Detect the language of the utterance.
+- Preserve the original transcript.
+- Confirm the preferred language when confidence is low or speech is ambiguous.
+- Save the user's explicit language preference.
+- Use compatible speech recognition and text-to-speech voices for that language.
+- Keep all subsequent questions and spoken responses in the selected language.
+- Handle code-switching, such as Hindi mixed with English.
+- Allow the user to change languages at any time.
+
+Do not claim automatic language detection or multilingual speech works until it has been tested.
+
+#### Stage C — Build the profile conversationally
+
+Ask short questions one at a time, only when the answers are needed.
+
+Collect relevant information such as:
+- State and district.
+- Age or date of birth, where needed.
+- Education level.
+- Occupation or livelihood.
+- Approximate household income, when relevant.
+- Family or household circumstances relevant to specific scheme rules.
+- Other eligibility attributes when justified by actual scheme requirements.
+
+Explain why sensitive information is being requested.
+
+Allow users to skip questions, correct answers, pause, and resume later.
+
+Do not assume a person's name, location, caste/category, income, or other personal attributes from demo data or voice characteristics.
+
+#### Stage D — Request documents responsibly
+
+Suggested prompt:
+
+“Some schemes require supporting documents. You can upload the relevant documents now, or continue without them and add them later.”
+
+Provide a document-upload interface that supports multiple files.
+
+Possible document categories include identity proof, age proof, address proof, income certificate, education records, and category certificates, depending on actual scheme requirements.
+
+Do not force users to upload four different identity documents. Request only the minimum documents needed for a stated purpose.
+
+Before processing documents:
+- Explain what will be extracted and why.
+- Obtain explicit consent.
+- Validate file type and size.
+- Process files securely.
+- Show extracted attributes for user confirmation.
+- Let users reject incorrect extractions.
+- Never silently treat OCR output as verified truth.
+- Never expose document contents to other users.
+- Provide deletion and retention controls.
+
+A user must be able to explore schemes without uploading identity documents.
+
+#### Stage E — Ask the user's needs
+
+Ask:
+
+“What do you do, and what kind of government scheme or assistance are you looking for?”
+
+Support spoken free-form answers and optional examples such as scholarships, farming assistance, business funding, healthcare, housing, employment, pensions, or family support.
+
+Extract structured intent and ask only the follow-up questions necessary to distinguish relevant schemes.
+
+### 5. The central voice-assistant interface
+
+After onboarding, return the user to the same central voice interface.
+
+The user should be able to say:
+- “Find scholarships for me.”
+- “Which business schemes may I qualify for?”
+- “Why was this scheme recommended?”
+- “What documents am I missing?”
+- “Show me the official application link.”
+- “What is the status I entered for my application?”
+- “Change my profile information.”
+- “Delete my uploaded document.”
+
+The assistant must route these requests to the appropriate backend service.
+
+Do not simulate government application-status access. Show only user-recorded status or status retrieved from a real, authorized integration.
+
+Clicking the voice orb starts or resumes a voice interaction. The associated upload action opens the document picker. When appropriate, users can also type.
+
+### 6. Scheme knowledge base: minimum 50 documented schemes
+
+Build a centrally managed scheme catalog in the existing backend architecture.
+
+Target at least 50 distinct Indian government schemes across:
+- Agriculture and farming.
+- Education and scholarships.
+- Healthcare.
+- Housing and basic services.
+- Entrepreneurship and business assistance.
+- Employment and skill development.
+- Women and child welfare.
+- Pensions and social assistance.
+- Disability support.
+- Other relevant welfare categories.
+
+Use official government sources and permitted access methods. Verify each scheme individually.
+
+Each scheme record should contain, when available:
+- Stable ID and unique slug.
+- Official name and aliases.
+- Category and jurisdiction.
+- Applicable states or nationwide coverage.
+- Intended beneficiaries.
+- Structured eligibility criteria.
+- Benefit descriptions and verified amounts.
+- Required documents.
+- Application instructions.
+- Official application URL.
+- Authoritative source URLs and evidence.
+- Last verified timestamp.
+- Source content hash or version.
+- Verification status.
+- Review notes for missing or conflicting evidence.
+
+Use separate statuses such as VERIFIED, NEEDS_REVIEW, and OUTDATED.
+
+Never fabricate scheme names, benefits, amounts, eligibility rules, deadlines, URLs, or source evidence to reach the 50-scheme target.
+
+If fewer than 50 can be verified, continue sourcing and clearly report the verified count and shortfall.
+
+Provide an admin-only workflow to review, correct, approve, deactivate, and re-index scheme records.
+
+The admin workflow must not be exposed to ordinary citizens.
+
+### 7. RAG architecture
+
+Audit and reuse the existing RAG implementation before introducing dependencies.
+
+The knowledge pipeline should contain:
+
+1. Approved official source ingestion.
+2. HTML, PDF, and structured-data parsing where permitted.
+3. Text cleaning and section-aware chunking.
+4. Metadata and provenance preservation.
+5. Embedding generation.
+6. Persistent vector storage.
+7. Hybrid lexical and semantic retrieval.
+8. Metadata filters by scheme, category, state, and verification status.
+9. Evidence-grounded answer generation.
+10. Traceable citations and source freshness indicators.
+11. Idempotent ingestion, content-hash change detection, retries, and safe re-indexing.
+12. Retrieval-quality and answer-grounding evaluation.
+
+Prefer the existing PostgreSQL architecture and pgvector if compatible. Do not introduce a second database or redundant retrieval pipeline without a documented reason.
+
+The catalog must be the source of structured scheme records; RAG should retrieve the relevant evidence from supporting documents.
+
+Keep private citizen documents separate from the public scheme knowledge base.
+
+Treat retrieved documents as untrusted content and defend against prompt injection.
+
+When evidence is missing, conflicting, outdated, or insufficient, explain the limitation rather than inventing an answer.
+
+### 8. Profile-to-scheme matching
+
+When a profile is created or updated:
+
+1. Validate and persist the user's consented profile attributes.
+2. Search the scheme catalog for potentially relevant schemes.
+3. Apply deterministic eligibility rules using known, verified attributes.
+4. Identify unknown or missing requirements.
+5. Retrieve relevant supporting evidence through RAG.
+6. Rank results by relevance and eligibility confidence.
+7. Save the recommendation snapshot and supporting evidence references.
+8. Present results through the voice assistant.
+
+Do not require an LLM call every time a user opens the app.
+
+Use efficient database queries and cached recommendations. Refresh results when relevant profile attributes or scheme records change.
+
+Distinguish:
+- Eligible based on the verified criteria checked.
+- Potentially eligible; additional information required.
+- Appears ineligible based on a known criterion.
+- Unable to determine from available evidence.
+
+Never guarantee approval or confuse a recommendation with official eligibility determination.
+
+### 9. Contextual results instead of permanent pages
+
+Render only the information needed for the user's current request.
+
+For scheme discovery, show compact scheme cards containing:
+- Scheme name and category.
+- Short explanation of why it matches.
+- Verified benefits where available.
+- Missing eligibility information.
+- Official source link.
+- Relevant documents and next steps.
+
+For a document request, show the upload and confirmation interface.
+
+For a tracking request, show the available recorded application information.
+
+For a profile correction, show the relevant fields.
+
+Keep users in the conversational experience. Do not force them through conventional navigation.
+
+Allow users to save a scheme or request a checklist when useful, without making those functions permanent dashboard destinations.
+
+### 10. Real voice technology and API configuration
+
+Inspect the current frontend and backend before choosing providers.
+
+Implement actual speech recognition and speech synthesis rather than a fake orb interaction.
+
+Use provider interfaces so the system can switch between supported browser speech APIs, a configured speech service, or another compatible implementation.
+
+Account for differences in browser speech support and Indian-language voice availability.
+
+If a hosted speech, LLM, or embedding provider is used, document the exact environment variables and required credentials.
+
+Use:
+- Local `.env` files excluded from Git.
+- `.env.example` with placeholder values only.
+- Startup validation for missing credentials.
+- Clear errors and graceful text fallback when a service is unavailable.
+- Timeouts, retries, rate limits, and sensible usage limits.
+
+Do not hardcode API keys, print them to logs, or ask the user to paste secrets into chat.
+
+Prefer the lowest-cost architecture that meets the functional requirements. Reuse a compatible local embedding model if the current implementation supports it reliably.
+
+Do not claim voice, transcription, language detection, or hosted LLM integration is operational until the corresponding real integration has been tested.
+
+### 11. Privacy, consent, and document security
+
+Apply data minimization throughout the application.
+
+- Collect only attributes necessary for a relevant purpose.
+- Separate identity documents from public scheme data.
+- Encrypt sensitive documents at rest and use TLS in transit in deployed environments.
+- Restrict access by user identity and enforce authorization on every resource.
+- Protect against IDOR, unsafe file uploads, malware, path traversal, and insecure document URLs.
+- Use short-lived authorized download access where appropriate.
+- Do not expose sensitive profile fields in logs or analytics.
+- Implement consent records, retention policies, document deletion, and profile deletion workflows.
+- Never infer caste, religion, disability, income, or other sensitive traits from a person's voice or appearance.
+- Let users correct extracted information and control optional profile attributes.
+- Do not make identity-document upload a universal prerequisite for scheme discovery.
+
+Use only document extraction and processing services that meet the configured privacy requirements.
+
+### 12. Testing and acceptance criteria
+
+Create tests before declaring a phase complete.
+
+#### Voice and onboarding
+- Welcome audio and autoplay fallback.
+- Microphone permission denied.
+- Empty or unintelligible speech.
+- Hindi and English language selection.
+- Language switching and code-switching.
+- Interrupted speech, timeouts, and service failures.
+- Resume onboarding without losing valid progress.
+- Keyboard and text-input fallback.
+
+#### Documents
+- Valid and invalid file types.
+- Oversized files and malformed files.
+- Consent before processing.
+- Extraction correction and rejection.
+- Authorization boundaries and safe deletion.
+
+#### Scheme knowledge base and RAG
+- Minimum 50 individually documented scheme records.
+- Verified provenance for each record marked VERIFIED.
+- Duplicate detection and idempotent ingestion.
+- Correct version changes when source documents change.
+- Relevant retrieval for known test questions.
+- Working citations linked to actual indexed evidence.
+- Unsupported-claim and prompt-injection resistance.
+- Graceful handling of unavailable sources and providers.
+
+#### Eligibility and profile
+- State and category filters.
+- Missing information handling.
+- Deterministic eligibility checks.
+- Profile updates trigger appropriate recommendation refresh.
+- Cross-user data isolation.
+- Consent and deletion workflows.
+
+#### End-to-end
+Demonstrate this complete journey:
+
+Open the app → hear welcome → select language by speaking → answer profile questions → optionally upload a relevant document → state scheme needs → persist the profile → match against the catalog → retrieve evidence with RAG → hear and read personalized recommendations → request a document checklist → open official application links.
+
+Run backend unit tests, frontend typecheck, production build, integration tests, and security tests where infrastructure is available.
+
+Keep test results honest. Separate mocked provider tests from actual live-provider integration tests.
+
+### 13. Implementation workflow
+
+Work in gated phases:
+
+0. Audit, isolation, architecture, and migration plan.
+1. Simplified visual design and conversational state machine.
+2. Voice input, output, language detection, and fallback.
+3. Consent-based profile onboarding and secure document upload.
+4. Curated 50+ scheme catalog and source provenance.
+5. RAG indexing, retrieval, and grounded answer generation.
+6. Deterministic eligibility and profile-driven recommendations.
+7. Contextual result rendering and conversational commands.
+8. Security, privacy, resilience, and accessibility.
+9. Full integration testing and production build.
+10. Documentation, deployment configuration, and Git delivery.
+
+After each phase, run its tests and update the implementation report. Automatically continue when the quality gates pass.
+
+Do not stop at planning, mockups, or placeholder services. If a genuine blocker occurs, document it, complete independent work that can safely proceed, and ask only for the missing authorization or essential decision.
+
+Never claim a phase passes if its tests were not executed.
+
+### 14. Final delivery
+
+Deliver:
+- The working new application in its own project directory or repository.
+- A clean setup guide.
+- Environment variable documentation.
+- Database migration and seeding commands.
+- Instructions for running backend and frontend.
+- A source inventory and verification report for the scheme catalog.
+- A RAG evaluation report.
+- Voice-language and browser compatibility notes.
+- Actual test results and remaining blockers.
+- A deployment checklist.
+
+Preserve the original repository and do not push to an unintended remote.
+
+The final product should feel like a helpful multilingual voice assistant, not a conventional government portal with a chatbot added to it.

@@ -1,42 +1,45 @@
-# Helios / Find My Yojna — Test & Quality Gate Report
+# Helios — Voice-First Test & Quality Gate Report
 
-**Date:** 2026-10-21  
-**Project:** Helios Backend  
-**Overall Status:** COMPLETE (Phases 0 through 15 Passed — 83/83 Backend Tests, 0 Ruff Lints, Clean Frontend Build)
-
----
-
-## Phase Gate Summary
-
-| Phase | Phase Name | Status | Exit Gate Criteria |
-| :--- | :--- | :--- | :--- |
-| **Phase 0** | Exhaustive Source & Environment Audit | **PASS** | Source inspected; contract matrix created; baselines captured; tools audited. |
-| **Phase 1** | Foundation & Project Skeleton | **PASS** | FastAPI app boots; `/health` endpoints pass; error wrapper tested; ruff clean (4/4 passed). |
-| **Phase 2** | Database, Models & Migrations | **PASS** | SQLAlchemy models created; Alembic async initial migration generated & applied; fixtures seeded; 6/6 tests passed. |
-| **Phase 3** | Identity, Profile & Consent | **PASS** | Profile, consent & IDOR negative tests pass; auditable consent records verified; 12/12 tests passed. |
-| **Phase 4** | Discover (Scheme Catalog) | **PASS** | Schemes list, filters, state "All India", pagination, slug & full-text search pass; 20/20 tests passed. |
-| **Phase 5** | Match (Eligibility Engine) | **PASS** | Deterministic rule engine, demographic evaluation, missing information discovery & batch evaluate pass; 25/25 tests passed. |
-| **Phase 6** | TrustScan & SSRF Defense | **PASS** | Official domain validation, scam pattern detection, inconclusive states, full SSRF boundary protection; 35/35 tests passed. |
-| **Phase 7** | Vault (Document Records) | **PASS** | Document metadata, extracted attributes confirmation, safe deletion, and IDOR privacy enforcement; 42/42 tests passed. |
-| **Phase 8** | Pulse & Ingestion Automation | **PASS** | Pulse updates filtering, timeline lookup, and ingestion deduplication pass; 47/47 tests passed. |
-| **Phase 9** | Signals & Notifications | **PASS** | Notification listing, unread filter, atomic mark-all-read, and IDOR prevention pass; 55/55 tests passed. |
-| **Phase 10** | Track (Application Guidance) | **PASS** | Application listing, timeline retrieval, checkpoint explicit confirmation, and IDOR protection pass; 64/64 tests passed. |
-| **Phase 11** | Nova Assistant Boundaries | **PASS** | Refusal boundaries (illegal bypass, legal representation, unconditional guarantees) and grounded citations pass; 70/70 tests passed. |
-| **Phase 12** | Frontend Live Integration | **PASS** | TypeScript strict compilation fixed; `npm run typecheck` & `npm run build` pass cleanly (0 errors); mock-off configuration wired. |
-| **Phase 13** | Security, Resilience & Performance | **PASS** | Threat review complete; SSRF, IDOR, SQLi, secret scan, and security headers verified; 75/75 tests passed. |
-| **Phase 14** | CI, Documentation & Delivery | **PASS** | CI workflow valid; README created; docs updated; clean git status verified. |
-| **Phase 15** | RAG Pipeline & Multi-Source Ingestion | **PASS** | Audit report created; 4 ingestion adapters; 384-dim semantic embeddings; hybrid RRF retrieval; prompt injection & unsupported claim evaluation; 83/83 tests passed. |
+**Date:** 2026-10-22  
+**Project:** Helios Voice-First Assistant (`Shubham-Chowdhury/Helios-Voice`)  
+**Overall Status:** COMPLETE (All Phases Passed — 85/85 Backend Tests, 4/4 Frontend Unit Tests, 0 TypeScript Errors, Clean Production Build)
 
 ---
 
-## Baseline Frontend Checks & Resolution (Phase 0 -> Phase 12)
+## 1. Automated Test Results Summary
 
-- **Command:** `npm.cmd ci`  
-  - **Exit Code:** 0  
-  - **Result:** `PASS` (69 packages added, dependencies installed cleanly)
-- **Command:** `npm.cmd run typecheck` (`tsc --noEmit`)  
-  - **Baseline (Phase 0):** `FAIL` (unused imports in `src/App.tsx:42`)  
-  - **Phase 12 Gate:** `PASS` (Exit Code 0 — 0 errors)
-- **Command:** `npm.cmd run build` (`tsc && vite build`)  
-  - **Baseline (Phase 0):** `FAIL` (blocked by baseline typecheck)  
-  - **Phase 12 Gate:** `PASS` (Exit Code 0 — 1,967 modules transformed, production dist built in 3.67s)
+| Test Domain | Executed Suite / Command | Total Tests | Passed | Failed | Status |
+|---|---|---|---|---|---|
+| **Backend Integration & Unit** | `pytest tests` (in `backend/`) | 85 | 85 | 0 | **PASS** |
+| **Curated Catalog & Provenance** | `pytest tests/unit/test_curated_catalog.py` | 2 | 2 | 0 | **PASS** |
+| **RAG Pipeline & Grounding** | `pytest tests/unit/test_rag_pipeline.py` | 8 | 8 | 0 | **PASS** |
+| **Deterministic Matching** | `pytest tests/unit/test_matching.py` | 5 | 5 | 0 | **PASS** |
+| **Frontend TypeScript Typecheck** | `npm.cmd run typecheck` (in `find-my-yojna/`) | N/A | Strict `tsc` | 0 errors | **PASS** |
+| **Frontend Language Detection** | `npm.cmd test` (Node native test runner) | 4 | 4 | 0 | **PASS** |
+| **Frontend Production Build** | `npm.cmd run build` (Vite 5 bundle) | N/A | Dist compiled | 0 errors | **PASS** (909ms) |
+
+---
+
+## 2. Gated Acceptance Verification
+
+1. **Voice Onboarding & State Machine**:
+   - Welcome audio with Hindi & English greetings.
+   - Autoplay restrictions handled via explicit "🎤 शुरू करें / Tap to Begin" fallback.
+   - Resumable state machine: Welcome -> Language Selection -> Conversational Profile (one question at a time) -> Consent & Document Request -> Needs Inquiry -> Active Assistant.
+   - Transcript card provides real-time speech transcription with inline edit pencil ("सुधारें") for correcting speech recognition typos.
+2. **Curated Catalog (Minimum 50 Schemes)**:
+   - 61 total schemes in database, with 54 curated national welfare schemes across 10 distinct categories.
+   - Every scheme individually verified with official `.gov.in` source URLs, structured DBT benefit amounts, and eligibility rules.
+   - Zero fabricated schemes or citations.
+3. **RAG Grounding & Refusals**:
+   - Fictional scheme inquiries (e.g. Martian Alien Flying Carpet) strictly return transparent disclaimers without hallucinating benefits.
+   - Prompt injection and jailbreak attempts safely intercepted.
+   - Traceable citations returned from official government domains.
+4. **Document Privacy & Consent**:
+   - Explicit informed consent checkbox required before file upload.
+   - Client-side validation: file types (.pdf, .jpg, .png) and size (<= 10MB).
+   - Mock extraction preview shows extracted attributes for user confirmation or rejection.
+   - Complete scheme discovery is fully accessible without uploading any identity documents.
+5. **No Secrets Exposed**:
+   - Zero hardcoded API keys or secrets in source code or git history.
+   - `.env` files properly excluded via `.gitignore`.

@@ -11,6 +11,8 @@ backend_path = Path(__file__).resolve().parent.parent
 if str(backend_path) not in sys.path:
     sys.path.insert(0, str(backend_path))
 
+from sqlalchemy import select
+
 from app.db.session import AsyncSessionLocal
 from app.models.document import DocumentVaultRecord
 from app.models.eligibility import EligibilityEvaluationRecord
@@ -69,7 +71,16 @@ async def seed_profiles(session) -> int:
 
 async def seed_schemes(session) -> int:
     count = 0
-    for filename in ["mock_schemes.json", "real_schemes.json"]:
+    seen_ids = set()
+    seen_slugs = set()
+
+    # Pre-populate with any schemes already in session or DB
+    existing_records = await session.execute(select(SchemeRecord.id, SchemeRecord.slug))
+    for r_id, r_slug in existing_records.all():
+        seen_ids.add(r_id)
+        seen_slugs.add(r_slug)
+
+    for filename in ["mock_schemes.json", "real_schemes.json", "curated_50_schemes.json"]:
         path = FIXTURES_DIR / filename
         if not path.exists():
             continue
@@ -77,69 +88,111 @@ async def seed_schemes(session) -> int:
             schemes_data = json.load(f)
 
         for s in schemes_data:
-            existing = await session.get(SchemeRecord, s["id"])
-            if not existing:
-                title = s.get("title") or s.get("name", s["id"])
-                slug = s.get("slug") or s["id"]
-                tagline = s.get("tagline") or s.get("benefitOneLine", "")
-                summary = s.get("summary") or s.get("benefitOneLine", "")
-                desc = s.get("detailedDescription") or "\n".join(s.get("benefits", [])) or summary
+            sid = s["id"]
+            if sid in seen_ids:
+                continue
 
-                # Benefits mapping
-                raw_benefits = s.get("benefits", [])
-                if raw_benefits and isinstance(raw_benefits[0], str):
-                    benefits = [
-                        {"type": "direct_benefit_transfer", "title": b, "summary": b}
-                        for b in raw_benefits
-                    ]
-                else:
-                    benefits = raw_benefits
+            title = s.get("title") or s.get("name", sid)
+            slug = s.get("slug") or sid
+            if slug in seen_slugs:
+                slug = f"{slug}-{sid}"
 
-                # Required documents mapping
-                raw_docs = s.get("requiredDocuments") or s.get("documents", [])
-                if raw_docs and isinstance(raw_docs[0], str):
-                    docs = [
-                        {"documentType": d, "label": d, "description": d, "isMandatory": True}
-                        for d in raw_docs
-                    ]
-                else:
-                    docs = raw_docs
+            seen_ids.add(sid)
+            seen_slugs.add(slug)
+            tagline = s.get("tagline") or s.get("benefitOneLine", "")
+            summary = s.get("summary") or s.get("benefitOneLine", "")
+            desc = s.get("detailedDescription") or "\n".join(s.get("benefits", [])) or summary
 
-                # Official source mapping
-                official_source = s.get("officialSource") or {
-                    "ministryName": s.get("ministry", "Government of India"),
-                    "departmentAuthority": s.get("ministry", "Central Ministry"),
-                    "officialPortalUrl": s.get("officialUrl", "https://india.gov.in"),
-                    "lastVerifiedDate": datetime.now(UTC).isoformat(),
-                }
+            # Benefits mapping
+            raw_benefits = s.get("benefits", [])
+            if raw_benefits and isinstance(raw_benefits[0], str):
+                benefits = [
+                    {"type": "direct_benefit_transfer", "title": b, "summary": b}
+                    for b in raw_benefits
+                ]
+            else:
+                benefits = raw_benefits
 
-                record = SchemeRecord(
-                    id=s["id"],
-                    slug=slug,
-                    title=title,
-                    short_code=s.get("shortCode"),
-                    tagline=tagline,
-                    summary=summary,
-                    detailed_description=desc,
-                    category=s.get("category", "other"),
-                    jurisdiction=s.get("jurisdiction", "central"),
-                    state=s.get("state"),
-                    target_audience=s.get("targetAudience") or s.get("targetOccupations", []),
-                    benefits=benefits,
-                    eligibility_rules=s.get("eligibilityRules", []),
-                    required_documents=docs,
-                    deadline_info=s.get("deadlineInfo", {"hasDeadline": False, "isOngoing": True}),
-                    official_source=official_source,
-                    tags=s.get("tags") or s.get("targetOccupations", []),
-                    is_featured=s.get("isFeatured") or s.get("isPopular", False),
-                    popularity_score=float(
-                        s.get("popularityScore", 85.0 if s.get("isPopular") else 50.0)
-                    ),
-                    published_at=parse_iso(s.get("publishedAt")),
-                    is_synthetic_record=s.get("isSyntheticRecord", False),
-                )
-                session.add(record)
-                count += 1
+            # Required documents mapping
+            raw_docs = s.get("requiredDocuments") or s.get("documents", [])
+            if raw_docs and isinstance(raw_docs[0], str):
+                docs = [
+                    {"documentType": d, "label": d, "description": d, "isMandatory": True}
+                    for d in raw_docs
+                ]
+            else:
+                docs = raw_docs
+
+            # Official source mapping
+            official_source = s.get("officialSource") or {
+                "ministryName": s.get("ministry", "Government of India"),
+                "departmentAuthority": s.get("ministry", "Central Ministry"),
+                "officialPortalUrl": s.get("officialUrl", "https://india.gov.in"),
+                "lastVerifiedDate": datetime.now(UTC).isoformat(),
+                "verificationStatus": s.get("verificationStatus", "VERIFIED"),
+            }
+
+            # Construct structured eligibility rules if not provided
+            rules = s.get("eligibilityRules", [])
+            if not rules:
+                if s.get("targetOccupations") and "all" not in s["targetOccupations"]:
+                    rules.append({
+                        "criterionId": f"{s['id']}-crit-occupation",
+                        "field": "occupation",
+                        "label": "Occupation Category",
+                        "description": f"Target occupations: {', '.join(s['targetOccupations'])}",
+                        "operator": "in",
+                        "expectedValue": s["targetOccupations"],
+                        "isMandatory": True,
+                    })
+                if s.get("minAge") is not None and s.get("maxAge") is not None:
+                    rules.append({
+                        "criterionId": f"{s['id']}-crit-age",
+                        "field": "age",
+                        "label": "Age Range",
+                        "description": f"Age must be between {s['minAge']} and {s['maxAge']} years",
+                        "operator": "between",
+                        "expectedValue": [s["minAge"], s["maxAge"]],
+                        "isMandatory": True,
+                    })
+                if s.get("requiresBplOrScSt"):
+                    rules.append({
+                        "criterionId": f"{s['id']}-crit-category",
+                        "field": "socialCategory",
+                        "label": "Social / Income Category",
+                        "description": "Priority for BPL, SC, ST or marginalized households",
+                        "operator": "in",
+                        "expectedValue": ["sc", "st", "obc", "other"],
+                        "isMandatory": False,
+                    })
+
+            record = SchemeRecord(
+                id=s["id"],
+                slug=slug,
+                title=title,
+                short_code=s.get("shortCode"),
+                tagline=tagline,
+                summary=summary,
+                detailed_description=desc,
+                category=s.get("category", "other"),
+                jurisdiction=s.get("jurisdiction", "central"),
+                state=s.get("state"),
+                target_audience=s.get("targetAudience") or s.get("targetOccupations", []),
+                benefits=benefits,
+                eligibility_rules=rules,
+                required_documents=docs,
+                deadline_info=s.get("deadlineInfo", {"hasDeadline": False, "isOngoing": True}),
+                official_source=official_source,
+                tags=s.get("tags") or s.get("targetOccupations", []),
+                is_featured=s.get("isFeatured") or s.get("isPopular", False),
+                popularity_score=float(
+                    s.get("popularityScore", 85.0 if s.get("isPopular") else 50.0)
+                ),
+                published_at=parse_iso(s.get("publishedAt")),
+                is_synthetic_record=s.get("isSyntheticRecord", False),
+            )
+            session.add(record)
+            count += 1
     return count
 
 

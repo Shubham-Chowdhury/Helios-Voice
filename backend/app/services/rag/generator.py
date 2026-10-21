@@ -200,11 +200,17 @@ class GroundedRAGGenerator:
         has_substantive_match = False
         if results and substantive_q_words:
             top_text = f"{results[0].scheme_title} {results[0].chunk_text}".lower()
-            if any(w in top_text for w in substantive_q_words):
+            matched_words = [w for w in substantive_q_words if w in top_text]
+            match_ratio = len(matched_words) / len(substantive_q_words)
+            if (
+                (len(matched_words) >= 2 and match_ratio >= 0.30)
+                or (len(matched_words) >= 1 and len(substantive_q_words) == 1 and results[0].dense_score >= 0.50)
+                or results[0].dense_score >= 0.72
+            ):
                 has_substantive_match = True
 
         # Filter out queries with zero meaningful similarity or unsupported topics
-        if not results or (not has_substantive_match and results[0].dense_score < 0.60):
+        if not results or not has_substantive_match:
             return NovaChatResponse(
                 reply=(
                     f'Based on official government scheme records currently indexed, no verified information '
