@@ -43,5 +43,12 @@ class Settings(BaseSettings):
     STORAGE_PROVIDER: str = "local"
     LOCAL_STORAGE_PATH: str = "./storage/vault"
 
+    # External AI / LLM Provider settings
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-1.5-flash"
+    GEMINI_TIMEOUT_SECONDS: float = 10.0
+    GEMINI_TEMPERATURE: float = 0.2
+    GEMINI_MAX_OUTPUT_TOKENS: int = 1024
+
 
 settings = Settings()

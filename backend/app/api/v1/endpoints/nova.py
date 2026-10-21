@@ -33,6 +33,20 @@ async def chat_with_nova(
     return ApiResponse.ok(response)
 
 
+@router.get(
+    "/gemini/status",
+    response_model=ApiResponse[dict[str, Any]],
+    summary="Safely Inspect Gemini Provider Configuration and Connectivity",
+)
+async def check_gemini_status() -> ApiResponse[dict[str, Any]]:
+    """Safe check of external Gemini LLM status with masked key (never leaks secret)."""
+    from app.services.llm.gemini_provider import GeminiProvider
+
+    provider = GeminiProvider()
+    status_info = await provider.verify_connectivity()
+    return ApiResponse.ok(status_info)
+
+
 @router.post(
     "/rag/ingest",
     response_model=ApiResponse[dict[str, Any]],

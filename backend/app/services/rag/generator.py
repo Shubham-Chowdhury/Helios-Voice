@@ -4,12 +4,11 @@ import logging
 import os
 import re
 
-import httpx
-
 logger = logging.getLogger(__name__)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.schemas.nova import NovaChatResponse, NovaSuggestedAction
+from app.services.llm.gemini_provider import GeminiProvider
 from app.services.nova_service import (
     GUARANTEE_PATTERNS,
     ILLEGAL_BYPASS_PATTERNS,
@@ -22,35 +21,19 @@ from app.services.rag.retriever import STOPWORDS, HybridRetriever, RetrievalResu
 class GroundedRAGGenerator:
     """Answers citizen inquiries using retrieved welfare evidence and verifiable citations."""
 
-    def __init__(self, retriever: HybridRetriever | None = None):
+    def __init__(
+        self,
+        retriever: HybridRetriever | None = None,
+        gemini_provider: GeminiProvider | None = None,
+    ):
         self.retriever = retriever or HybridRetriever()
-        self.gemini_api_key = os.getenv("GEMINI_API_KEY")
+        self.gemini_provider = gemini_provider or GeminiProvider()
         self.openai_api_key = os.getenv("OPENAI_API_KEY")
 
     async def _call_llm_if_available(self, query: str, context: str) -> str | None:
         """Call external LLM if configured; returns None if keys are absent or on error."""
-        if self.gemini_api_key:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={self.gemini_api_key}"
-                prompt = (
-                    "You are Nova, the official citizen welfare AI assistant for Find My Yojna (Helios).\n"
-                    "Answer the citizen's inquiry truthfully and concisely using ONLY the provided official evidence.\n"
-                    "Do NOT invent perks, criteria, or deadlines not present in the evidence.\n"
-                    "Always mention relevant official .gov.in URLs.\n\n"
-                    f"Evidence:\n{context}\n\n"
-                    f"Citizen Query: {query}"
-                )
-                payload = {"contents": [{"parts": [{"text": prompt}]}]}
-                async with httpx.AsyncClient(timeout=6.0) as client:
-                    resp = await client.post(url, json=payload)
-                    if resp.status_code == 200:
-                        data = resp.json()
-                        candidates = data.get("candidates", [])
-                        if candidates:
-                            return candidates[0]["content"]["parts"][0]["text"].strip()
-            except Exception as e:  # noqa: BLE001
-                logger.debug("External LLM call failed or skipped: %s", e)
-
+        if self.gemini_provider and self.gemini_provider.is_configured():
+            return await self.gemini_provider.generate_grounded_response(query, context)
         return None
 
     def _synthesize_grounded_answer(
