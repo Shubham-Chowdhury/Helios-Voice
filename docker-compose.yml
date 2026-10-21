@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: helios-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: helios_db
+      POSTGRES_USER: helios_user
+      POSTGRES_PASSWORD: helios_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helios_user -d helios_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: helios-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      DEBUG: "true"
+      PORT: 8000
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql+asyncpg://helios_user:helios_password@postgres:5432/helios_db
+      SECRET_KEY: dev-insecure-secret-key-32-chars-minimum!
+      CORS_ORIGINS: '["http://localhost:5173","http://localhost:3000"]'
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/storage:/app/storage
+
+volumes:
+  postgres_data:

@@ -1,0 +1,47 @@
+"""Application Settings and Configuration."""
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=True,
+        extra="ignore",
+    )
+
+    APP_NAME: str = "Helios Find My Yojna Backend"
+    APP_VERSION: str = "1.0.0"
+    API_V1_STR: str = "/api/v1"
+    APP_ENV: str = "development"
+    DEBUG: bool = True
+    PORT: int = 8000
+    HOST: str = "0.0.0.0"
+
+    # CORS configuration
+    CORS_ORIGINS: list[str] = [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+    ]
+
+    # Database connection string
+    DATABASE_URL: str = "sqlite+aiosqlite:///./helios_dev.db"
+
+    # Security
+    SECRET_KEY: str = "helios-development-secret-key-change-in-production-123456789"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
+
+    # SSRF & Network Protection limits
+    SSRF_TIMEOUT_SECONDS: float = 5.0
+    SSRF_MAX_REDIRECTS: int = 3
+    MAX_FETCH_SIZE_BYTES: int = 1048576  # 1 MB
+
+    # Storage
+    STORAGE_PROVIDER: str = "local"
+    LOCAL_STORAGE_PATH: str = "./storage/vault"
+
+
+settings = Settings()

@@ -1,0 +1,14 @@
+/**
+ * Find My Yojna — Main Design System Stylesheet (index.css)
+ * Aggregates primitive tokens, themes, typography, globals, utilities, component styles, and animations.
+ */
+
+@import './tokens.css';
+@import './themes.css';
+@import './typography.css';
+@import './globals.css';
+@import './utilities.css';
+@import './components.css';
+@import './app-responsive.css';
+@import '../animations/keyframes.css';
+@import '../animations/presets.css';

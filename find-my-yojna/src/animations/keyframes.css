@@ -1,0 +1,331 @@
+/**
+ * Find My Yojna — Motion Keyframes (keyframes.css)
+ * Consolidated animation keyframes for Nova assistant, UI primitives, and transitions.
+ */
+
+/* =========================================================================
+ * 1. Nova AI Orb & Floating Movement
+ * ========================================================================= */
+@keyframes fmy-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes hs-orb-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes fmy-float-gentle {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  33% {
+    transform: translateY(-4px) rotate(0.5deg);
+  }
+  66% {
+    transform: translateY(-2px) rotate(-0.5deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+}
+
+@keyframes fmy-pulse-subtle {
+  0%, 100% {
+    box-shadow: 0 0 28px rgba(166, 155, 238, 0.28);
+    transform: scale(0.98);
+  }
+  50% {
+    box-shadow: 0 0 54px rgba(166, 155, 238, 0.52);
+    transform: scale(1.04);
+  }
+}
+
+@keyframes hs-orb-pulse {
+  0%, 100% {
+    box-shadow: 0 0 28px rgba(166, 155, 238, 0.28);
+    transform: scale(0.98);
+  }
+  50% {
+    box-shadow: 0 0 54px rgba(166, 155, 238, 0.52);
+    transform: scale(1.04);
+  }
+}
+
+@keyframes fmy-glow-breathe {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(139, 92, 246, 0.4), 0 0 10px rgba(56, 189, 248, 0.3);
+  }
+}
+
+/* =========================================================================
+ * 2. Gradient Movement
+ * ========================================================================= */
+@keyframes fmy-gradient-shift {
+  0%, 100% {
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    filter: hue-rotate(16deg);
+  }
+}
+
+@keyframes hs-gradient-shift {
+  0%, 100% {
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    filter: hue-rotate(16deg);
+  }
+}
+
+/* =========================================================================
+ * 3. Fade & Slide Transitions
+ * ========================================================================= */
+@keyframes fmy-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hs-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fmy-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hs-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fmy-slide-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hs-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fmy-slide-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hs-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fmy-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fmy-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes hs-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fmy-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hs-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fmy-scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes hs-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================================
+ * 4. Micro-Interactions: Typing, Shimmer, Spin, Progress
+ * ========================================================================= */
+@keyframes hs-typing {
+  0%, 60%, 100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes fmy-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes hs-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes fmy-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fmy-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hs-progress-ring {
+  from {
+    stroke-dashoffset: var(--hs-ring-circumference);
+  }
+}
+
+@keyframes hs-progress-fill {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes fmy-progress-indeterminate {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes hs-accordion-in {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 50rem;
+  }
+}
+
+@keyframes hs-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}

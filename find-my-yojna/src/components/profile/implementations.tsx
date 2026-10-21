@@ -1,0 +1,14 @@
+import type { ReactNode } from 'react';
+
+export interface ProfileSummaryCardProps { name: string; subtitle?: string; avatar?: string; details?: Array<{ label: string; value: string }>; action?: ReactNode; }
+export function ProfileSummaryCard({ name, subtitle, avatar, details = [], action }: ProfileSummaryCardProps) { return <section className="hs-card hs-profile"><div className="hs-row">{avatar ? <img className="hs-avatar" src={avatar} alt="" /> : <span className="hs-avatar" aria-hidden="true">{name.trim().slice(0, 1).toUpperCase()}</span>}<div><h2 className="hs-title">{name}</h2>{subtitle && <p className="hs-copy">{subtitle}</p>}</div></div>{details.map((item) => <p key={item.label}><span className="hs-muted">{item.label} </span><strong>{item.value}</strong></p>)}{action}</section>; }
+export interface LanguageSelectorProps { value: string; languages: Array<{ code: string; label: string }>; onChange: (code: string) => void; label?: string; }
+export function LanguageSelector({ value, languages, onChange, label = 'Language' }: LanguageSelectorProps) { return <label className="hs-field"><span className="hs-label">{label}</span><select className="hs-control" value={value} onChange={(event) => onChange(event.target.value)}>{languages.map((language) => <option key={language.code} value={language.code}>{language.label}</option>)}</select></label>; }
+export interface ConsentNoticeProps { checked: boolean; onChange: (checked: boolean) => void; title: string; description: string; }
+export function ConsentNotice({ checked, onChange, title, description }: ConsentNoticeProps) { return <label className="hs-consent"><input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} /><span><strong>{title}</strong><small className="hs-help">{description}</small></span></label>; }
+export interface PrivacyNoticeProps { title?: string; children: ReactNode; }
+export function PrivacyNotice({ title = 'Your privacy matters', children }: PrivacyNoticeProps) { return <aside className="hs-privacy" role="note"><strong>{title}</strong><div>{children}</div></aside>; }
+export interface OfflineStatusIndicatorProps { online: boolean; onlineLabel?: string; offlineLabel?: string; }
+export function OfflineStatusIndicator({ online, onlineLabel = 'Online', offlineLabel = 'Offline' }: OfflineStatusIndicatorProps) { return <span className={`hs-status-dot ${online ? 'hs-status-dot--online' : 'hs-status-dot--offline'}`} role="status">{online ? onlineLabel : offlineLabel}</span>; }
+export interface SyncStatusIndicatorProps { status: 'synced' | 'syncing' | 'offline' | 'error'; label?: string; }
+export function SyncStatusIndicator({ status, label }: SyncStatusIndicatorProps) { return <span className={`hs-badge ${status === 'synced' ? 'hs-badge--success' : status === 'error' ? 'hs-badge--danger' : 'hs-badge--warning'}`} role="status">{label ?? status}</span>; }

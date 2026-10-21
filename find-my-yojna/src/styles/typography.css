@@ -1,0 +1,161 @@
+/**
+ * Find My Yojna — Typography System (typography.css)
+ * Font families, scale, weights, line heights, letter-spacing, and utility classes.
+ * Uses Plus Jakarta Sans for English and Noto Sans Devanagari for Hindi.
+ */
+
+:root {
+  /* Font Family Definitions */
+  --fmy-font-family-display: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --fmy-font-family-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fmy-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  /* Font Size Scale (Modular 1.25 scale approx) */
+  --fmy-font-size-xs: 0.75rem;    /* 12px */
+  --fmy-font-size-sm: 0.875rem;   /* 14px */
+  --fmy-font-size-base: 1rem;     /* 16px */
+  --fmy-font-size-lg: 1.125rem;   /* 18px */
+  --fmy-font-size-xl: 1.25rem;    /* 20px */
+  --fmy-font-size-2xl: 1.5rem;    /* 24px */
+  --fmy-font-size-3xl: 1.875rem;  /* 30px */
+  --fmy-font-size-4xl: 2.25rem;   /* 36px */
+  --fmy-font-size-5xl: 3rem;      /* 48px */
+  --fmy-font-size-6xl: 3.75rem;   /* 60px */
+
+  /* Font Weights */
+  --fmy-font-weight-light: 300;
+  --fmy-font-weight-normal: 400;
+  --fmy-font-weight-medium: 500;
+  --fmy-font-weight-semibold: 600;
+  --fmy-font-weight-bold: 700;
+  --fmy-font-weight-extrabold: 800;
+
+  /* Line Heights */
+  --fmy-line-height-none: 1;
+  --fmy-line-height-tight: 1.2;
+  --fmy-line-height-snug: 1.35;
+  --fmy-line-height-normal: 1.5;
+  --fmy-line-height-relaxed: 1.625;
+  --fmy-line-height-loose: 1.75;
+
+  /* Letter Spacing (Tracking) */
+  --fmy-letter-spacing-tighter: -0.04em;
+  --fmy-letter-spacing-tight: -0.02em;
+  --fmy-letter-spacing-normal: 0em;
+  --fmy-letter-spacing-wide: 0.025em;
+  --fmy-letter-spacing-wider: 0.05em;
+}
+
+html:lang(hi) {
+  --fmy-font-family-display: 'Noto Sans Devanagari', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --fmy-font-family-sans: 'Noto Sans Devanagari', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* =========================================================================
+ * Typography Helper Classes
+ * ========================================================================= */
+.fmy-font-display {
+  font-family: var(--fmy-font-family-display);
+}
+
+.fmy-font-sans {
+  font-family: var(--fmy-font-family-sans);
+}
+
+.fmy-font-mono {
+  font-family: var(--fmy-font-family-mono);
+}
+
+/* Headings */
+.fmy-heading-hero {
+  font-family: var(--fmy-font-family-display);
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: var(--fmy-font-weight-bold);
+  line-height: var(--fmy-line-height-tight);
+  letter-spacing: var(--fmy-letter-spacing-tight);
+  color: var(--fmy-text-primary);
+}
+
+.fmy-heading-1 {
+  font-family: var(--fmy-font-family-display);
+  font-size: var(--fmy-font-size-4xl);
+  font-weight: var(--fmy-font-weight-bold);
+  line-height: var(--fmy-line-height-tight);
+  letter-spacing: var(--fmy-letter-spacing-tight);
+  color: var(--fmy-text-primary);
+}
+
+.fmy-heading-2 {
+  font-family: var(--fmy-font-family-display);
+  font-size: var(--fmy-font-size-3xl);
+  font-weight: var(--fmy-font-weight-semibold);
+  line-height: var(--fmy-line-height-tight);
+  letter-spacing: var(--fmy-letter-spacing-tight);
+  color: var(--fmy-text-primary);
+}
+
+.fmy-heading-3 {
+  font-family: var(--fmy-font-family-display);
+  font-size: var(--fmy-font-size-2xl);
+  font-weight: var(--fmy-font-weight-semibold);
+  line-height: var(--fmy-line-height-snug);
+  color: var(--fmy-text-primary);
+}
+
+.fmy-heading-4 {
+  font-family: var(--fmy-font-family-sans);
+  font-size: var(--fmy-font-size-xl);
+  font-weight: var(--fmy-font-weight-semibold);
+  line-height: var(--fmy-line-height-snug);
+  color: var(--fmy-text-primary);
+}
+
+/* Body & UI copy */
+.fmy-body-lg {
+  font-family: var(--fmy-font-family-sans);
+  font-size: var(--fmy-font-size-lg);
+  font-weight: var(--fmy-font-weight-normal);
+  line-height: var(--fmy-line-height-relaxed);
+  color: var(--fmy-text-secondary);
+}
+
+.fmy-body-base {
+  font-family: var(--fmy-font-family-sans);
+  font-size: var(--fmy-font-size-base);
+  font-weight: var(--fmy-font-weight-normal);
+  line-height: var(--fmy-line-height-normal);
+  color: var(--fmy-text-secondary);
+}
+
+.fmy-body-sm {
+  font-family: var(--fmy-font-family-sans);
+  font-size: var(--fmy-font-size-sm);
+  font-weight: var(--fmy-font-weight-normal);
+  line-height: var(--fmy-line-height-normal);
+  color: var(--fmy-text-secondary);
+}
+
+.fmy-caption {
+  font-family: var(--fmy-font-family-sans);
+  font-size: var(--fmy-font-size-xs);
+  font-weight: var(--fmy-font-weight-normal);
+  line-height: var(--fmy-line-height-normal);
+  color: var(--fmy-text-muted);
+}
+
+.fmy-label {
+  font-family: var(--fmy-font-family-sans);
+  font-size: var(--fmy-font-size-xs);
+  font-weight: var(--fmy-font-weight-semibold);
+  letter-spacing: var(--fmy-letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--fmy-text-muted);
+}
+
+.fmy-text-gradient {
+  background: var(--fmy-gradient-brand);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+}

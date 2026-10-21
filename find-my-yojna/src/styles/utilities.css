@@ -1,0 +1,205 @@
+/**
+ * Find My Yojna — Utility Classes (utilities.css)
+ * Glassmorphic containers, surfaces, borders, layout helpers, badges, and accessibility.
+ */
+
+/* =========================================================================
+ * 1. Layout & Container Utilities
+ * ========================================================================= */
+.fmy-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--fmy-space-4);
+  padding-right: var(--fmy-space-4);
+}
+
+@media (min-width: 640px) {
+  .fmy-container {
+    padding-left: var(--fmy-space-6);
+    padding-right: var(--fmy-space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .fmy-container {
+    padding-left: var(--fmy-space-8);
+    padding-right: var(--fmy-space-8);
+  }
+}
+
+.fmy-container-narrow {
+  width: 100%;
+  max-width: 768px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--fmy-space-4);
+  padding-right: var(--fmy-space-4);
+}
+
+.fmy-flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fmy-flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* =========================================================================
+ * 2. Glassmorphism & Translucent Surfaces
+ * Key visual element of the Find My Yojna aesthetic
+ * ========================================================================= */
+.fmy-glass-surface {
+  background: var(--fmy-surface-glass);
+  backdrop-filter: var(--fmy-backdrop-blur);
+  -webkit-backdrop-filter: var(--fmy-backdrop-blur);
+  border: var(--fmy-border-width-1) solid var(--fmy-surface-glass-border);
+  border-radius: var(--fmy-radius-xl);
+  box-shadow: var(--fmy-shadow-sm);
+}
+
+.fmy-glass-surface-strong {
+  background: var(--fmy-surface-glass-strong);
+  backdrop-filter: var(--fmy-backdrop-blur);
+  -webkit-backdrop-filter: var(--fmy-backdrop-blur);
+  border: var(--fmy-border-width-1) solid var(--fmy-surface-glass-border);
+  border-radius: var(--fmy-radius-2xl);
+  box-shadow: var(--fmy-shadow-md);
+}
+
+.fmy-glass-interactive {
+  transition: transform var(--fmy-duration-normal) var(--fmy-ease-out),
+              box-shadow var(--fmy-duration-normal) var(--fmy-ease-out),
+              border-color var(--fmy-duration-normal) var(--fmy-ease-out);
+}
+
+.fmy-glass-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--fmy-shadow-lg);
+  border-color: var(--fmy-border-brand);
+}
+
+/* Base Card Primitive */
+.fmy-card {
+  background: var(--fmy-surface-base);
+  border: var(--fmy-border-width-1) solid var(--fmy-border-default);
+  border-radius: var(--fmy-radius-lg);
+  padding: var(--fmy-space-5);
+  box-shadow: var(--fmy-shadow-sm);
+}
+
+.fmy-card-elevated {
+  background: var(--fmy-surface-elevated);
+  border: var(--fmy-border-width-1) solid var(--fmy-border-subtle);
+  border-radius: var(--fmy-radius-xl);
+  padding: var(--fmy-space-6);
+  box-shadow: var(--fmy-shadow-md);
+}
+
+/* Radiant Border Highlight */
+.fmy-card-radiant {
+  position: relative;
+  background: var(--fmy-surface-base);
+  border-radius: var(--fmy-radius-xl);
+  border: var(--fmy-border-width-1) solid transparent;
+  background-clip: padding-box;
+}
+
+.fmy-card-radiant::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: calc(var(--fmy-radius-xl) + 1px);
+  background: var(--fmy-gradient-border-highlight);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* =========================================================================
+ * 3. Semantic Badges & Chips
+ * For Discover sectors, Match eligibility, and TrustScan verification states
+ * ========================================================================= */
+.fmy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fmy-space-1-5);
+  padding: var(--fmy-space-1) var(--fmy-space-2-5);
+  font-family: var(--fmy-font-family-sans);
+  font-size: var(--fmy-font-size-xs);
+  font-weight: var(--fmy-font-weight-medium);
+  line-height: var(--fmy-line-height-none);
+  border-radius: var(--fmy-radius-full);
+  border: var(--fmy-border-width-1) solid transparent;
+  white-space: nowrap;
+}
+
+.fmy-badge-success {
+  background: var(--fmy-state-success-bg);
+  border-color: var(--fmy-state-success-border);
+  color: var(--fmy-state-success-text);
+}
+
+.fmy-badge-warning {
+  background: var(--fmy-state-warning-bg);
+  border-color: var(--fmy-state-warning-border);
+  color: var(--fmy-state-warning-text);
+}
+
+.fmy-badge-error {
+  background: var(--fmy-state-error-bg);
+  border-color: var(--fmy-state-error-border);
+  color: var(--fmy-state-error-text);
+}
+
+.fmy-badge-info {
+  background: var(--fmy-state-info-bg);
+  border-color: var(--fmy-state-info-border);
+  color: var(--fmy-state-info-text);
+}
+
+.fmy-badge-brand {
+  background: var(--fmy-brand-primary-subtle);
+  border-color: var(--fmy-brand-primary-border);
+  color: var(--fmy-brand-primary);
+}
+
+/* =========================================================================
+ * 4. Text & Utility Helpers
+ * ========================================================================= */
+.fmy-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fmy-line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fmy-line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Accessibility: Screen Reader Only */
+.fmy-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

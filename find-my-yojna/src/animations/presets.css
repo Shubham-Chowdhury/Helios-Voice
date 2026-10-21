@@ -1,0 +1,167 @@
+/**
+ * Find My Yojna — Animation Presets (presets.css)
+ * Reusable animation utility classes, stagger helpers, and reduced-motion support.
+ */
+
+/* =========================================================================
+ * 1. Preset Animation Classes
+ * ========================================================================= */
+.fmy-animate-float {
+  animation: fmy-float var(--fmy-duration-float) var(--fmy-ease-in-out) infinite;
+}
+
+.fmy-animate-float-gentle {
+  animation: fmy-float-gentle 6000ms var(--fmy-ease-in-out) infinite;
+}
+
+.fmy-animate-gradient-shift {
+  background-size: 200% 200%;
+  animation: fmy-gradient-shift 8000ms var(--fmy-ease-in-out) infinite;
+}
+
+.fmy-animate-fade-in {
+  animation: fmy-fade-in var(--fmy-duration-normal) var(--fmy-ease-out) forwards;
+}
+
+.fmy-animate-fade-out {
+  animation: fmy-fade-out var(--fmy-duration-fast) var(--fmy-ease-in) forwards;
+}
+
+.fmy-animate-slide-in-up {
+  animation: fmy-slide-in-up var(--fmy-duration-moderate) var(--fmy-ease-out) forwards;
+}
+
+.fmy-animate-slide-in-down {
+  animation: fmy-slide-in-down var(--fmy-duration-moderate) var(--fmy-ease-out) forwards;
+}
+
+.fmy-animate-slide-in-left {
+  animation: fmy-slide-in-left var(--fmy-duration-moderate) var(--fmy-ease-out) forwards;
+}
+
+.fmy-animate-slide-in-right {
+  animation: fmy-slide-in-right var(--fmy-duration-moderate) var(--fmy-ease-out) forwards;
+}
+
+.fmy-animate-scale-in {
+  animation: fmy-scale-in var(--fmy-duration-normal) var(--fmy-ease-spring) forwards;
+}
+
+.fmy-animate-scale-out {
+  animation: fmy-scale-out var(--fmy-duration-fast) var(--fmy-ease-in) forwards;
+}
+
+.fmy-animate-pulse-subtle {
+  animation: fmy-pulse-subtle var(--fmy-duration-pulse) var(--fmy-ease-in-out) infinite;
+}
+
+.fmy-animate-glow-breathe {
+  animation: fmy-glow-breathe 3500ms var(--fmy-ease-in-out) infinite;
+}
+
+.fmy-animate-spin {
+  animation: fmy-spin 1000ms linear infinite;
+}
+
+.fmy-animate-spin-slow {
+  animation: fmy-spin-slow 12000ms linear infinite;
+}
+
+/* Shimmer Loading Container */
+.fmy-shimmer-wrapper {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--fmy-bg-muted);
+}
+
+.fmy-shimmer-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--fmy-gradient-shimmer);
+  animation: fmy-shimmer 2000ms infinite;
+}
+
+/* =========================================================================
+ * 2. Stagger Delays for Entrance Sequences
+ * ========================================================================= */
+.fmy-stagger-1 {
+  animation-delay: 60ms;
+}
+
+.fmy-stagger-2 {
+  animation-delay: 120ms;
+}
+
+.fmy-stagger-3 {
+  animation-delay: 180ms;
+}
+
+.fmy-stagger-4 {
+  animation-delay: 240ms;
+}
+
+.fmy-stagger-5 {
+  animation-delay: 300ms;
+}
+
+.fmy-stagger-6 {
+  animation-delay: 360ms;
+}
+
+/* =========================================================================
+ * 3. Smooth State Transition Utilities
+ * ========================================================================= */
+.fmy-transition-all {
+  transition-property: all;
+  transition-duration: var(--fmy-duration-normal);
+  transition-timing-function: var(--fmy-ease-out);
+}
+
+.fmy-transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-duration: var(--fmy-duration-fast);
+  transition-timing-function: var(--fmy-ease-out);
+}
+
+.fmy-transition-transform {
+  transition-property: transform;
+  transition-duration: var(--fmy-duration-normal);
+  transition-timing-function: var(--fmy-ease-out);
+}
+
+.fmy-transition-shadow {
+  transition-property: box-shadow;
+  transition-duration: var(--fmy-duration-normal);
+  transition-timing-function: var(--fmy-ease-out);
+}
+
+/* =========================================================================
+ * 4. Reduced Motion Overrides
+ * ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .fmy-animate-float,
+  .fmy-animate-float-gentle,
+  .fmy-animate-gradient-shift,
+  .fmy-animate-pulse-subtle,
+  .fmy-animate-glow-breathe,
+  .fmy-animate-spin,
+  .fmy-animate-spin-slow,
+  .fmy-shimmer-wrapper::after {
+    animation: none !important;
+  }
+
+  .fmy-animate-fade-in,
+  .fmy-animate-slide-in-up,
+  .fmy-animate-slide-in-down,
+  .fmy-animate-slide-in-left,
+  .fmy-animate-slide-in-right,
+  .fmy-animate-scale-in {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transform: none !important;
+  }
+}

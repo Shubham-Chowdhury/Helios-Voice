@@ -1,0 +1,222 @@
+/**
+ * Find My Yojna — Design Tokens (tokens.css)
+ * Central primitive tokens for colors, spacing, borders, shadows, z-index, breakpoints, and motion.
+ * All tokens strictly use the `--fmy-*` prefix.
+ */
+
+:root {
+  /* =========================================================================
+   * 1. Brand & Accent Color Primitives
+ * Palette: Green Brand, Powder Blue, Slate Neutrals, Semantic States
+   * ========================================================================= */
+  
+  /* Green brand scale; lavender token names remain for existing components. */
+  --fmy-color-lavender-25: #F8FCF8;
+  --fmy-color-lavender-50: #F1F8F1;
+  --fmy-color-lavender-100: #E5F1E5;
+  --fmy-color-lavender-200: #CDE5D0;
+  --fmy-color-lavender-300: #A9D0AF;
+  --fmy-color-lavender-400: #7EBD8B;
+  --fmy-color-lavender-500: #4F9B66;
+  --fmy-color-lavender-600: #357F50;
+  --fmy-color-lavender-700: #27653F;
+  --fmy-color-lavender-800: #1D4F33;
+  --fmy-color-lavender-900: #173F2B;
+  --fmy-color-lavender-950: #133824;
+
+  /* Powder Blue Scale (Secondary Brand) */
+  --fmy-color-sky-25: #F8FAFC;
+  --fmy-color-sky-50: #F0F9FF;
+  --fmy-color-sky-100: #E0F2FE;
+  --fmy-color-sky-200: #BAE6FD;
+  --fmy-color-sky-300: #7DD3FC;
+  --fmy-color-sky-400: #38BDF8;
+  --fmy-color-sky-500: #0EA5E9;
+  --fmy-color-sky-600: #0284C7;
+  --fmy-color-sky-700: #0369A1;
+  --fmy-color-sky-800: #075985;
+  --fmy-color-sky-900: #0C4A6E;
+
+  /* Slate Neutral Scale */
+  --fmy-color-slate-0: #FFFFFF;
+  --fmy-color-slate-50: #F8FAFC;
+  --fmy-color-slate-100: #F1F5F9;
+  --fmy-color-slate-200: #E2E8F0;
+  --fmy-color-slate-300: #CBD5E1;
+  --fmy-color-slate-400: #94A3B8;
+  --fmy-color-slate-500: #64748B;
+  --fmy-color-slate-600: #475569;
+  --fmy-color-slate-700: #334155;
+  --fmy-color-slate-800: #1E293B;
+  --fmy-color-slate-900: #0F172A;
+  --fmy-color-slate-950: #020617;
+
+  /* Semantic State Primitives */
+  /* Success: Verified, Eligible, Completed */
+  --fmy-color-emerald-50: #ECFDF5;
+  --fmy-color-emerald-100: #D1FAE5;
+  --fmy-color-emerald-500: #10B981;
+  --fmy-color-emerald-600: #059669;
+  --fmy-color-emerald-700: #047857;
+
+  /* Warning: Needs Verification, Expiring Soon, Incomplete */
+  --fmy-color-amber-50: #FFFBEB;
+  --fmy-color-amber-100: #FEF3C7;
+  --fmy-color-amber-500: #F59E0B;
+  --fmy-color-amber-600: #D97706;
+  --fmy-color-amber-700: #B45309;
+
+  /* Danger / Error: Fraudulent, Ineligible, Rejected */
+  --fmy-color-rose-50: #FFF1F2;
+  --fmy-color-rose-100: #FFE4E6;
+  --fmy-color-rose-500: #F43F5E;
+  --fmy-color-rose-600: #E11D48;
+  --fmy-color-rose-700: #BE123C;
+
+  /* Info / Official: Confirmed Department Source */
+  --fmy-color-indigo-50: #EEF2FF;
+  --fmy-color-indigo-100: #E0E7FF;
+  --fmy-color-indigo-500: #6366F1;
+  --fmy-color-indigo-600: #4F46E5;
+  --fmy-color-indigo-700: #4338CA;
+
+  /* =========================================================================
+   * 2. Spacing Scale (4px base system)
+   * ========================================================================= */
+  --fmy-space-0: 0px;
+  --fmy-space-0-5: 0.125rem; /* 2px */
+  --fmy-space-1: 0.25rem;   /* 4px */
+  --fmy-space-1-5: 0.375rem; /* 6px */
+  --fmy-space-2: 0.5rem;    /* 8px */
+  --fmy-space-2-5: 0.625rem; /* 10px */
+  --fmy-space-3: 0.75rem;   /* 12px */
+  --fmy-space-3-5: 0.875rem; /* 14px */
+  --fmy-space-4: 1rem;      /* 16px */
+  --fmy-space-5: 1.25rem;   /* 20px */
+  --fmy-space-6: 1.5rem;    /* 24px */
+  --fmy-space-7: 1.75rem;   /* 28px */
+  --fmy-space-8: 2rem;      /* 32px */
+  --fmy-space-9: 2.25rem;   /* 36px */
+  --fmy-space-10: 2.5rem;   /* 40px */
+  --fmy-space-12: 3rem;     /* 48px */
+  --fmy-space-14: 3.5rem;   /* 56px */
+  --fmy-space-16: 4rem;     /* 64px */
+  --fmy-space-20: 5rem;     /* 80px */
+  --fmy-space-24: 6rem;     /* 96px */
+  --fmy-space-32: 8rem;     /* 128px */
+
+  /* =========================================================================
+   * 3. Border Radii & Border Widths
+   * Soft rounded shapes characteristic of Find My Yojna UI reference
+   * ========================================================================= */
+  --fmy-radius-none: 0px;
+  --fmy-radius-xs: 4px;
+  --fmy-radius-sm: 8px;
+  --fmy-radius-md: 12px;
+  --fmy-radius-lg: 16px;
+  --fmy-radius-xl: 20px;
+  --fmy-radius-2xl: 24px;
+  --fmy-radius-3xl: 32px;
+  --fmy-radius-full: 9999px;
+
+  --fmy-border-width-1: 1px;
+  --fmy-border-width-2: 2px;
+  --fmy-border-width-3: 3px;
+  --fmy-border-width-4: 4px;
+
+  /* =========================================================================
+   * 4. Z-Index Layering System
+   * ========================================================================= */
+  --fmy-z-behind: -1;
+  --fmy-z-base: 0;
+  --fmy-z-dock: 10;
+  --fmy-z-dropdown: 100;
+  --fmy-z-sticky: 200;
+  --fmy-z-header: 300;
+  --fmy-z-backdrop: 400;
+  --fmy-z-modal: 500;
+  --fmy-z-popover: 600;
+  --fmy-z-tooltip: 700;
+  --fmy-z-toast: 800;
+  --fmy-z-max: 9999;
+
+  /* =========================================================================
+   * 5. Responsive Breakpoint Constants (Matching src/lib/breakpoints.ts)
+   * ========================================================================= */
+  --fmy-breakpoint-xs: 360px;
+  --fmy-breakpoint-sm: 640px;
+  --fmy-breakpoint-md: 768px;
+  --fmy-breakpoint-lg: 1024px;
+  --fmy-breakpoint-xl: 1280px;
+  --fmy-breakpoint-2xl: 1536px;
+
+  /* =========================================================================
+   * 6. Motion Durations & Easing Curves
+   * ========================================================================= */
+  --fmy-duration-instant: 50ms;
+  --fmy-duration-fast: 150ms;
+  --fmy-duration-normal: 250ms;
+  --fmy-duration-moderate: 350ms;
+  --fmy-duration-slow: 500ms;
+  --fmy-duration-deliberate: 800ms;
+  --fmy-duration-gentle: 1200ms;
+  --fmy-duration-float: 4000ms;
+  --fmy-duration-pulse: 2500ms;
+
+  /* Easing curves */
+  --fmy-ease-linear: linear;
+  --fmy-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --fmy-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --fmy-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --fmy-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  /* =========================================================================
+   * 7. Component Library Compatibility Aliases (--hs-* to canonical --fmy-*)
+   * ========================================================================= */
+  --hs-color-ink: var(--fmy-text-primary);
+  --hs-color-muted: var(--fmy-text-muted);
+  --hs-color-primary: var(--fmy-brand-primary);
+  --hs-color-primary-strong: var(--fmy-brand-primary-hover);
+  --hs-color-primary-soft: var(--fmy-brand-primary-light);
+  --hs-color-blue: var(--fmy-brand-secondary);
+  --hs-color-blue-soft: var(--fmy-brand-secondary-light);
+  --hs-color-surface: var(--fmy-surface-base);
+  --hs-color-canvas: var(--fmy-bg-canvas);
+  --hs-color-border: var(--fmy-border-default);
+  --hs-color-success: var(--fmy-state-success-text);
+  --hs-color-success-soft: var(--fmy-state-success-bg);
+  --hs-color-warning: var(--fmy-state-warning-text);
+  --hs-color-warning-soft: var(--fmy-state-warning-bg);
+  --hs-color-danger: var(--fmy-state-error-text);
+  --hs-color-danger-soft: var(--fmy-state-error-bg);
+  --hs-gradient-brand: var(--fmy-gradient-brand);
+  --hs-gradient-orb: var(--fmy-gradient-nova-orb);
+  --hs-font-family: var(--fmy-font-family-sans);
+  --hs-font-size-sm: var(--fmy-font-size-sm);
+  --hs-font-size-base: var(--fmy-font-size-base);
+  --hs-font-size-lg: var(--fmy-font-size-lg);
+  --hs-line-height: var(--fmy-line-height-normal);
+  --hs-space-1: var(--fmy-space-1);
+  --hs-space-2: var(--fmy-space-2);
+  --hs-space-3: var(--fmy-space-3);
+  --hs-space-4: var(--fmy-space-4);
+  --hs-space-5: var(--fmy-space-5);
+  --hs-space-6: var(--fmy-space-6);
+  --hs-space-8: var(--fmy-space-8);
+  --hs-radius-sm: var(--fmy-radius-sm);
+  --hs-radius-md: var(--fmy-radius-md);
+  --hs-radius-lg: var(--fmy-radius-xl);
+  --hs-radius-pill: var(--fmy-radius-full);
+  --hs-shadow-card: var(--fmy-shadow-md);
+  --hs-shadow-float: var(--fmy-shadow-xl);
+  --hs-border: var(--fmy-border-width-1) solid var(--fmy-border-default);
+  --hs-focus-ring: var(--fmy-focus-ring);
+  --hs-z-dropdown: var(--fmy-z-dropdown);
+  --hs-z-toast: var(--fmy-z-toast);
+  --hs-z-overlay: var(--fmy-z-modal);
+  --hs-motion-fast: var(--fmy-duration-fast);
+  --hs-motion-normal: var(--fmy-duration-normal);
+  --hs-motion-slow: var(--fmy-duration-slow);
+  --hs-ease-standard: var(--fmy-ease-standard);
+  --hs-breakpoint-sm: var(--fmy-breakpoint-sm);
+  --hs-breakpoint-md: var(--fmy-breakpoint-md);
+}

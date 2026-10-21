@@ -1,0 +1,168 @@
+/**
+ * Find My Yojna — Theme Definitions (themes.css)
+ * Mature, authoritative, and approachable welfare platform design system.
+ * Warm neutral foundation with a forest-green brand and crisp semantic indicators.
+ */
+
+:root,
+[data-theme="light"] {
+  /* Canvas & Neutral Foundation */
+  --fmy-bg-canvas: #F7F7F4;
+  --fmy-bg-subtle: #F0F0EB;
+  --fmy-bg-muted: #EAEAE4;
+  
+  --fmy-surface-base: #FFFFFF;
+  --fmy-surface-elevated: #FFFFFF;
+  --fmy-surface-sunken: #F4F4F0;
+  
+  /* Brand Primary Accent (Forest Green) */
+  --fmy-brand-primary: #1F6B43;
+  --fmy-brand-primary-hover: #195937;
+  --fmy-brand-primary-active: #13472D;
+  --fmy-brand-primary-light: #E6F2E8;
+  --fmy-brand-primary-subtle: #F4FAF4;
+  --fmy-brand-primary-border: #C9DECD;
+
+  /* Secondary Accent (Informational Blue) */
+  --fmy-brand-secondary: #467756;
+  --fmy-brand-secondary-hover: #356445;
+  --fmy-brand-secondary-light: #EAF4EB;
+  --fmy-brand-secondary-subtle: #F4FAF4;
+  --fmy-brand-secondary-border: #C7DDCB;
+
+  /* Nova AI Assistant Identity */
+  --fmy-brand-nova: #2E7A49;
+  --fmy-brand-nova-glow: rgba(46, 122, 73, 0.18);
+  --fmy-gradient-brand: linear-gradient(135deg, #1F6B43 0%, #57A56C 100%);
+  --fmy-gradient-nova: linear-gradient(135deg, #257546 0%, #5EA872 50%, #A2CE8A 100%);
+
+  /* Text & Foreground Typography */
+  --fmy-text-primary: #202421;
+  --fmy-text-secondary: #575D58;
+  --fmy-text-muted: #6B716D;
+  --fmy-text-subtle: #8A918C;
+  --fmy-text-inverse: #FFFFFF;
+  --fmy-text-brand: #1F6B43;
+
+  /* Borders & Dividers */
+  --fmy-border-subtle: #EFEFEA;
+  --fmy-border-default: #E5E7E2;
+  --fmy-border-strong: #D1D5CE;
+  --fmy-border-brand: #C9DECD;
+
+  /* Semantic State Colors */
+  --fmy-state-success-bg: #E8F5EF;
+  --fmy-state-success-border: #B7E3CD;
+  --fmy-state-success-text: #16845B;
+  --fmy-state-success-solid: #16845B;
+
+  --fmy-state-warning-bg: #FEF6EB;
+  --fmy-state-warning-border: #FCD9A8;
+  --fmy-state-warning-text: #B96A16;
+  --fmy-state-warning-solid: #B96A16;
+
+  --fmy-state-danger-bg: #FDF2F2;
+  --fmy-state-danger-border: #F8B4B4;
+  --fmy-state-danger-text: #C54848;
+  --fmy-state-danger-solid: #C54848;
+
+  --fmy-state-info-bg: #EBF4FA;
+  --fmy-state-info-border: #BCE0F5;
+  --fmy-state-info-text: #3277A8;
+  --fmy-state-info-solid: #3277A8;
+
+  /* Restrained Shadows */
+  --fmy-shadow-xs: 0 1px 2px rgba(32, 36, 33, 0.04);
+  --fmy-shadow-sm: 0 1px 3px rgba(32, 36, 33, 0.06), 0 1px 2px rgba(32, 36, 33, 0.03);
+  --fmy-shadow-md: 0 4px 6px -1px rgba(32, 36, 33, 0.06), 0 2px 4px -2px rgba(32, 36, 33, 0.04);
+  --fmy-shadow-lg: 0 10px 15px -3px rgba(32, 36, 33, 0.06), 0 4px 6px -4px rgba(32, 36, 33, 0.03);
+  --fmy-shadow-card: 0 1px 3px rgba(32, 36, 33, 0.05);
+
+  /* HaqSetu backward-compatible aliases mapped cleanly */
+  --hs-color-canvas: var(--fmy-bg-canvas);
+  --hs-color-surface: var(--fmy-surface-base);
+  --hs-color-surface-soft: var(--fmy-bg-subtle);
+  --hs-color-ink: var(--fmy-text-primary);
+  --hs-color-muted: var(--fmy-text-muted);
+  --hs-color-primary: var(--fmy-brand-primary);
+  --hs-color-primary-strong: var(--fmy-brand-primary-hover);
+  --hs-color-primary-soft: var(--fmy-brand-primary-light);
+  --hs-color-secondary: var(--fmy-brand-secondary);
+  --hs-border-color: var(--fmy-border-default);
+  --hs-border: 1px solid var(--fmy-border-default);
+  --hs-shadow-card: var(--fmy-shadow-card);
+}
+
+[data-theme="dark"] {
+  --fmy-bg-canvas: #141716;
+  --fmy-bg-subtle: #1C201E;
+  --fmy-bg-muted: #242A27;
+
+  --fmy-surface-base: #1C201E;
+  --fmy-surface-elevated: #242A27;
+  --fmy-surface-sunken: #141716;
+
+  --fmy-brand-primary: #75C58C;
+  --fmy-brand-primary-hover: #8BD19D;
+  --fmy-brand-primary-active: #A2DDB0;
+  --fmy-brand-primary-light: rgba(117, 197, 140, 0.15);
+  --fmy-brand-primary-subtle: rgba(117, 197, 140, 0.08);
+  --fmy-brand-primary-border: rgba(117, 197, 140, 0.3);
+
+  --fmy-brand-secondary: #70B988;
+  --fmy-brand-secondary-hover: #88C99B;
+  --fmy-brand-secondary-light: rgba(112, 185, 136, 0.15);
+  --fmy-brand-secondary-subtle: rgba(112, 185, 136, 0.08);
+  --fmy-brand-secondary-border: rgba(112, 185, 136, 0.3);
+
+  --fmy-text-primary: #F4F6F4;
+  --fmy-text-secondary: #BDC2BE;
+  --fmy-text-muted: #8E948F;
+  --fmy-text-subtle: #676D68;
+  --fmy-text-inverse: #141716;
+  --fmy-text-brand: #8BD19D;
+
+  --fmy-border-subtle: #242A27;
+  --fmy-border-default: #2E3632;
+  --fmy-border-strong: #3F4944;
+  --fmy-border-brand: rgba(117, 197, 140, 0.35);
+
+  --fmy-state-success-bg: rgba(22, 132, 91, 0.15);
+  --fmy-state-success-border: rgba(22, 132, 91, 0.35);
+  --fmy-state-success-text: #34D399;
+  --fmy-state-success-solid: #10B981;
+
+  --fmy-state-warning-bg: rgba(185, 106, 22, 0.15);
+  --fmy-state-warning-border: rgba(185, 106, 22, 0.35);
+  --fmy-state-warning-text: #FBBF24;
+  --fmy-state-warning-solid: #F59E0B;
+
+  --fmy-state-danger-bg: rgba(197, 72, 72, 0.15);
+  --fmy-state-danger-border: rgba(197, 72, 72, 0.35);
+  --fmy-state-danger-text: #F87171;
+  --fmy-state-danger-solid: #EF4444;
+
+  --fmy-state-info-bg: rgba(50, 119, 168, 0.15);
+  --fmy-state-info-border: rgba(50, 119, 168, 0.35);
+  --fmy-state-info-text: #60A5FA;
+  --fmy-state-info-solid: #3B82F6;
+
+  --fmy-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --fmy-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --fmy-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --fmy-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+  --fmy-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+
+  --hs-color-canvas: var(--fmy-bg-canvas);
+  --hs-color-surface: var(--fmy-surface-base);
+  --hs-color-surface-soft: var(--fmy-bg-subtle);
+  --hs-color-ink: var(--fmy-text-primary);
+  --hs-color-muted: var(--fmy-text-muted);
+  --hs-color-primary: var(--fmy-brand-primary);
+  --hs-color-primary-strong: var(--fmy-brand-primary-hover);
+  --hs-color-primary-soft: var(--fmy-brand-primary-light);
+  --hs-color-secondary: var(--fmy-brand-secondary);
+  --hs-border-color: var(--fmy-border-default);
+  --hs-border: 1px solid var(--fmy-border-default);
+  --hs-shadow-card: var(--fmy-shadow-card);
+}
