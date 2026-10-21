@@ -4,6 +4,7 @@ from app.db.base import Base
 from app.models.document import DocumentVaultRecord
 from app.models.eligibility import EligibilityEvaluationRecord
 from app.models.pulse import PulseUpdateRecord
+from app.models.rag import RAGChunkRecord, RAGDocumentRecord
 from app.models.scheme import SchemeRecord
 from app.models.signals import SignalNotificationRecord
 from app.models.track import ApplicationRecord
@@ -17,6 +18,8 @@ __all__ = [
     "DocumentVaultRecord",
     "EligibilityEvaluationRecord",
     "PulseUpdateRecord",
+    "RAGChunkRecord",
+    "RAGDocumentRecord",
     "SchemeRecord",
     "SignalNotificationRecord",
     "TrustScanReportRecord",

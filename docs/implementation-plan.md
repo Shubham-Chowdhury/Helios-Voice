@@ -139,3 +139,19 @@ graph TD
   3. Verify git status and commit clean milestones.
   4. Safe push to private remote `https://github.com/Shubham-Chowdhury/Helios.git`.
 - **Exit Gate:** CI passes; clean git status; verified remote push.
+
+### Phase 15: Production-Ready RAG Pipeline & Multi-Source Ingestion
+- **Tasks:**
+  1. Conduct comprehensive RAG codebase audit (`docs/rag-implementation-audit.md`).
+  2. Implement database models for documents and chunks with versioning, SHA-256 hashes, and metadata (`backend/app/models/rag.py`).
+  3. Create Alembic migration for RAG tables (`1e043df07a36_add_rag_tables.py`).
+  4. Implement text cleaner, HTML stripper, currency standardizer, token estimator, and section chunker with context titles (`backend/app/services/rag/processor.py`).
+  5. Implement 384-dimensional dense semantic embedding engine with domain clusters (`backend/app/services/rag/embeddings.py`).
+  6. Implement Hybrid Retriever combining dense cosine similarity, stopword-filtered lexical scoring, and Reciprocal Rank Fusion (RRF) with metadata filtering (`backend/app/services/rag/retriever.py`).
+  7. Implement permitted ingestion adapters with live official API probing and resilient canonical snapshots (`myScheme`, `India.gov.in`, `National Scholarship Portal`, `data.gov.in`).
+  8. Implement change detection, atomic chunk purging, and version incrementing in `IngestionPipeline`.
+  9. Implement `GroundedRAGGenerator` with prompt injection filters, substantive relevance gating, official citation extraction, and external LLM hooks.
+  10. Wire endpoints `POST /nova/chat`, `POST /nova/rag/ingest`, and `GET /nova/rag/search`.
+  11. Add automated test suite for chunking, hashing, version incrementing, prompt injection refusals, unsupported claim boundaries, and API endpoints (`tests/unit/test_rag_pipeline.py`).
+- **Exit Gate:** 83/83 backend tests passing; 0 ruff lints; frontend typecheck and production build passing.
+

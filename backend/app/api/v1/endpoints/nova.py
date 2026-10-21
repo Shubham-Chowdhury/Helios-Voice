@@ -1,10 +1,16 @@
-"""Nova Assistant API Endpoints."""
+"""Nova Assistant & RAG Knowledge API Endpoints."""
 
-from fastapi import APIRouter
+from typing import Any
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.response import ApiResponse
+from app.db.session import get_db
 from app.schemas.nova import NovaChatRequest, NovaChatResponse
-from app.services.nova_service import process_nova_query
+from app.services.rag.generator import GroundedRAGGenerator
+from app.services.rag.pipeline import IngestionPipeline
+from app.services.rag.retriever import HybridRetriever
 
 router = APIRouter()
 
@@ -12,11 +18,79 @@ router = APIRouter()
 @router.post(
     "/chat",
     response_model=ApiResponse[NovaChatResponse],
-    summary="Nova Welfare Assistant Query",
+    summary="Nova Welfare Assistant Query (RAG Grounded)",
 )
 async def chat_with_nova(
     payload: NovaChatRequest,
+    db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[NovaChatResponse]:
-    """Process citizen welfare query with strict boundary enforcement and official citations."""
-    response = process_nova_query(payload.message)
+    """Process citizen welfare query with hybrid vector retrieval, strict boundary enforcement, and traceable citations."""
+    generator = GroundedRAGGenerator()
+    response = await generator.answer_query(
+        session=db,
+        query=payload.message,
+    )
     return ApiResponse.ok(response)
+
+
+@router.post(
+    "/rag/ingest",
+    response_model=ApiResponse[dict[str, Any]],
+    summary="Trigger Multi-Source Welfare Ingestion & Vector Indexing",
+)
+async def trigger_rag_ingestion(
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[dict[str, Any]]:
+    """Ingest welfare schemes from myScheme, India.gov.in, NSP, and data.gov.in with SHA-256 change detection."""
+    pipeline = IngestionPipeline()
+    summary = await pipeline.run_pipeline(db, auto_commit=True)
+    return ApiResponse.ok({
+        "totalSources": summary.total_sources,
+        "totalDocumentsProcessed": summary.total_documents_processed,
+        "createdDocuments": summary.created_documents,
+        "updatedDocuments": summary.updated_documents,
+        "unchangedDocuments": summary.unchanged_documents,
+        "totalChunksIndexed": summary.total_chunks_indexed,
+        "sourceBreakdown": summary.source_breakdown,
+        "errors": summary.errors,
+    })
+
+
+@router.get(
+    "/rag/search",
+    response_model=ApiResponse[list[dict[str, Any]]],
+    summary="Hybrid Vector and Keyword Evidence Search",
+)
+async def search_rag_evidence(
+    q: str = Query(..., min_length=2, description="Citizen inquiry or keywords"),
+    category: str | None = Query(None, description="Optional scheme category filter"),
+    state: str | None = Query(None, description="Optional state filter"),
+    top_k: int = Query(5, ge=1, le=20, description="Maximum evidence chunks"),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[list[dict[str, Any]]]:
+    """Raw hybrid retrieval inspection returning dense and lexical RRF scored chunks with provenance."""
+    retriever = HybridRetriever()
+    results = await retriever.search(
+        session=db,
+        query=q,
+        category=category,
+        state=state,
+        top_k=top_k,
+    )
+    data = [
+        {
+            "chunkId": r.chunk_id,
+            "documentId": r.document_id,
+            "schemeTitle": r.scheme_title,
+            "sectionTitle": r.section_title,
+            "chunkText": r.chunk_text,
+            "sourceName": r.source_name,
+            "sourceUrl": r.source_url,
+            "denseScore": r.dense_score,
+            "lexicalScore": r.lexical_score,
+            "rrfScore": r.rrf_score,
+            "metadata": r.metadata,
+        }
+        for r in results
+    ]
+    return ApiResponse.ok(data)

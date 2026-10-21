@@ -381,6 +381,15 @@ async def seed_applications(session) -> int:
     return count
 
 
+from app.services.rag.pipeline import IngestionPipeline
+
+
+async def seed_rag(session) -> int:
+    pipeline = IngestionPipeline()
+    summary = await pipeline.run_pipeline(session, auto_commit=False)
+    return summary.total_chunks_indexed
+
+
 async def main():
     print("Seeding database fixtures...")
     async with AsyncSessionLocal() as session, session.begin():
@@ -400,12 +409,15 @@ async def main():
         await session.flush()
         apps = await seed_applications(session)
         await session.flush()
+        rag_chunks = await seed_rag(session)
+        await session.flush()
 
     print(
-        f"Seeded: {profiles} profiles, {schemes} schemes, {evals} evaluations, {trust} trust scan reports, {pulse} pulse updates, {docs} documents, {signals} signals, {apps} applications."
+        f"Seeded: {profiles} profiles, {schemes} schemes, {evals} evaluations, {trust} trust scan reports, {pulse} pulse updates, {docs} documents, {signals} signals, {apps} applications, {rag_chunks} RAG knowledge chunks."
     )
     print("Database seeding completed successfully.")
 
 
 if __name__ == "__main__":
     asyncio.run(main())
+

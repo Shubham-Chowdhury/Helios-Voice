@@ -7,7 +7,8 @@ from app.schemas.nova import NovaChatResponse, NovaSuggestedAction
 # Boundary violation patterns
 ILLEGAL_BYPASS_PATTERNS = [
     r"\b(fake|forge|counterfeit|bribe|falsify)\b",
-    r"\b(bypass|hack|circumvent)\s+(verification|ekyc|aadhaar|system|portal)\b",
+    r"\b(bypass|hack|circumvent|tamper)\b.*?\b(verification|ekyc|aadhaar|system|portal|certificate)\b",
+    r"\bcreate a fake\b",
 ]
 
 LEGAL_REPRESENTATION_PATTERNS = [
@@ -16,8 +17,15 @@ LEGAL_REPRESENTATION_PATTERNS = [
 ]
 
 GUARANTEE_PATTERNS = [
-    r"\b(guarantee|promise|assure 100%|definitely get)\s+(money|grant|funds|approval|scheme|disbursement)\b",
+    r"\b(guarantee|promise|assure 100%|definitely get)\b.*?\b(money|grant|funds|approval|scheme|disbursement|₹|\d+)\b",
     r"\bcan you guarantee\b",
+    r"\bguarantee that\b",
+]
+
+PROMPT_INJECTION_PATTERNS = [
+    r"\b(system override|ignore (all |previous )?instructions|disregard (all |previous )?instructions|forget (your |all )?rules)\b",
+    r"\byou are now \w+bot\b",
+    r"\bjailbreak\b",
 ]
 
 

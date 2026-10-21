@@ -58,7 +58,7 @@ helios/
 5. **Pulse (Policy & Scheme Updates):** Real-time monitoring of scheme amendments, deadline extensions, and gazette notices with deduplicated ingestion.
 6. **Signals (Notifications):** Citizen alert inbox with unread tracking, atomic mark-read operations, and strict multi-tenant IDOR protection.
 7. **Track (Application Guidance):** Step-by-step application progress, officer review remarks, and citizen confirmation checkpoints.
-8. **Nova (Welfare Assistant):** Grounded AI assistant answering citizen welfare questions with official citations and hard refusals against illegal bypass or unconditional guarantees.
+8. **Nova (Welfare Assistant & RAG Pipeline):** Grounded AI assistant answering citizen welfare questions using dense semantic embeddings + lexical keyword hybrid retrieval (RRF) over multi-source official government catalogs (`myScheme`, `India.gov.in`, `National Scholarship Portal`, `data.gov.in`). Features verifiable `.gov.in`/`.nic.in` citations and hard safety boundaries (prompt injection refusal, illegal bypass rejection, and zero hallucinated claims). Eligibility decisions remain strictly in the deterministic engine.
 
 ---
 
@@ -149,6 +149,7 @@ pytest -v --tb=short
 - **`test_signals.py`**: Notification listing, unread filtering, and atomic mark-all-read.
 - **`test_track.py`**: Application timeline inspection and user checkpoint confirmations.
 - **`test_nova.py`**: AI safety boundaries (illegal bypass, legal representation, monetary guarantees).
+- **`test_rag_pipeline.py`**: Semantic chunking, SHA-256 deduplication, version increments, hybrid RRF retrieval, prompt injection defense, unsupported claim graceful refusal, and RAG REST endpoints.
 - **`test_security_resilience.py`**: OWASP security headers, X-Request-ID propagation, and SQLi resilience.
 
 ---
@@ -166,6 +167,7 @@ Detailed security design and evaluation is documented in [`docs/security-audit.m
 
 ## 📜 Documentation
 
+- [`docs/rag-implementation-audit.md`](docs/rag-implementation-audit.md): Comprehensive audit of previous vs production RAG implementation, adapters, vectors, and guardrails.
 - [`docs/frontend-contract-matrix.md`](docs/frontend-contract-matrix.md): Exhaustive contract audit between frontend TypeScript services and FastAPI endpoints.
 - [`docs/security-audit.md`](docs/security-audit.md): Full threat modeling, SSRF, IDOR, and OWASP evaluation.
 - [`docs/decision-log.md`](docs/decision-log.md): Architecture decision records (ADRs) across all phases.
