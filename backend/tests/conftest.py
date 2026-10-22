@@ -42,6 +42,8 @@ def hermetic_test_environment(monkeypatch: pytest.MonkeyPatch):
     """Ensure test suite runs hermetically offline by default without hitting external APIs."""
     from app.core.config import settings
     monkeypatch.setattr(settings, "GEMINI_API_KEY", None)
+    monkeypatch.setattr(settings, "GROQ_API_KEY", None)
+
 
 
 @pytest.fixture

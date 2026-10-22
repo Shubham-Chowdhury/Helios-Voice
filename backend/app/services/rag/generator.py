@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.schemas.nova import NovaChatResponse, NovaSuggestedAction
 from app.services.llm.gemini_provider import GeminiProvider
+from app.services.llm.groq_provider import GroqProvider
 from app.services.nova_service import (
     GUARANTEE_PATTERNS,
     ILLEGAL_BYPASS_PATTERNS,
@@ -24,16 +25,24 @@ class GroundedRAGGenerator:
     def __init__(
         self,
         retriever: HybridRetriever | None = None,
+        groq_provider: GroqProvider | None = None,
         gemini_provider: GeminiProvider | None = None,
     ):
         self.retriever = retriever or HybridRetriever()
+        self.groq_provider = groq_provider or GroqProvider()
         self.gemini_provider = gemini_provider or GeminiProvider()
         self.openai_api_key = os.getenv("OPENAI_API_KEY")
 
     async def _call_llm_if_available(self, query: str, context: str) -> str | None:
-        """Call external LLM if configured; returns None if keys are absent or on error."""
+        """Call active LLM (GroqCloud preferred); returns None on error, unconfigured, or output validation failure."""
+        if self.groq_provider and self.groq_provider.is_configured():
+            ans = await self.groq_provider.generate_grounded_response(query, context)
+            if ans:
+                return ans
         if self.gemini_provider and self.gemini_provider.is_configured():
-            return await self.gemini_provider.generate_grounded_response(query, context)
+            ans = await self.gemini_provider.generate_grounded_response(query, context)
+            if ans:
+                return ans
         return None
 
     def _synthesize_grounded_answer(
@@ -215,7 +224,22 @@ class GroundedRAGGenerator:
 
         llm_reply = await self._call_llm_if_available(query, evidence_text)
         if llm_reply:
-            citations = list({re.search(r"https?://([^/]+)", r.source_url).group(1) for r in results if r.source_url})
+            citations: list[str] = []
+            seen_citations: set[str] = set()
+            for r in results:
+                m = re.search(r"https?://([^/]+)", r.source_url)
+                if m:
+                    domain = m.group(1).lower()
+                    if domain not in seen_citations:
+                        seen_citations.add(domain)
+                        citations.append(domain)
+                gov_matches = re.findall(r"\b([a-zA-Z0-9-]+\.(?:gov|nic)\.in)\b", r.chunk_text)
+                for gm in gov_matches:
+                    clean_gm = gm.lower().strip()
+                    if clean_gm not in seen_citations:
+                        seen_citations.add(clean_gm)
+                        citations.append(clean_gm)
+
             actions = [
                 NovaSuggestedAction(label=r.scheme_title, target_uri=r.source_url)
                 for r in results[:2]
@@ -225,6 +249,7 @@ class GroundedRAGGenerator:
                 citations=citations or ["myscheme.gov.in"],
                 suggested_actions=actions,
             )
+
 
         # 6. Deterministic evidence synthesis
         reply, citations, actions = self._synthesize_grounded_answer(query, results)

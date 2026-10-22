@@ -34,6 +34,34 @@ async def chat_with_nova(
 
 
 @router.get(
+    "/provider/status",
+    response_model=ApiResponse[dict[str, Any]],
+    summary="Safely Inspect Active LLM Provider Configuration and Connectivity",
+)
+async def check_provider_status() -> ApiResponse[dict[str, Any]]:
+    """Safe check of active LLM provider (GroqCloud) status with masked key (never leaks secret)."""
+    from app.services.llm.groq_provider import GroqProvider
+
+    provider = GroqProvider()
+    status_info = await provider.verify_connectivity()
+    return ApiResponse.ok(status_info)
+
+
+@router.get(
+    "/groq/status",
+    response_model=ApiResponse[dict[str, Any]],
+    summary="Safely Inspect GroqCloud Provider Configuration and Connectivity",
+)
+async def check_groq_status() -> ApiResponse[dict[str, Any]]:
+    """Safe check of GroqCloud LLM provider status with masked key (never leaks secret)."""
+    from app.services.llm.groq_provider import GroqProvider
+
+    provider = GroqProvider()
+    status_info = await provider.verify_connectivity()
+    return ApiResponse.ok(status_info)
+
+
+@router.get(
     "/gemini/status",
     response_model=ApiResponse[dict[str, Any]],
     summary="Safely Inspect Gemini Provider Configuration and Connectivity",
@@ -45,6 +73,7 @@ async def check_gemini_status() -> ApiResponse[dict[str, Any]]:
     provider = GeminiProvider()
     status_info = await provider.verify_connectivity()
     return ApiResponse.ok(status_info)
+
 
 
 @router.post(

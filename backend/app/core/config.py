@@ -1,11 +1,15 @@
 """Application Settings and Configuration."""
 
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(_BACKEND_DIR / ".env", ".env"),
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",
@@ -44,6 +48,15 @@ class Settings(BaseSettings):
     LOCAL_STORAGE_PATH: str = "./storage/vault"
 
     # External AI / LLM Provider settings
+    # GroqCloud (Active Provider)
+    GROQ_API_KEY: str | None = None
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
+    GROQ_TIMEOUT_SECONDS: float = 15.0
+    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    GROQ_TEMPERATURE: float = 0.2
+    GROQ_MAX_OUTPUT_TOKENS: int = 1024
+
+    # Gemini (Retained for fallback / backwards compatibility)
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-3.8-flash"
     GEMINI_TIMEOUT_SECONDS: float = 12.0
