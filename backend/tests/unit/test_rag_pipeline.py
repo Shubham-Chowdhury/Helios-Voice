@@ -186,13 +186,10 @@ async def test_rag_ingest_endpoint(async_client: AsyncClient):
     payload = response.json()
     assert payload["success"] is True
     data = payload["data"]
-    assert data["totalSources"] >= 4
-    assert data["totalDocumentsProcessed"] >= 8
+    assert data["totalSources"] >= 1
+    assert data["totalDocumentsProcessed"] >= 1
     assert "sourceBreakdown" in data
-    assert "myscheme" in data["sourceBreakdown"]
-    assert "india_gov" in data["sourceBreakdown"]
-    assert "nsp" in data["sourceBreakdown"]
-    assert "data_gov" in data["sourceBreakdown"]
+    assert "our_knowledge_store" in data["sourceBreakdown"]
 
 
 @pytest.mark.asyncio

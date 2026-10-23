@@ -29,9 +29,10 @@ def clean_text(raw: str) -> str:
     return cleaned.strip()
 
 
-def compute_sha256(text: str) -> str:
-    """Compute deterministic SHA-256 hex digest of string."""
-    return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
+def compute_sha256(data: str | bytes) -> str:
+    """Compute deterministic SHA-256 hex digest of string or raw bytes."""
+    raw = data if isinstance(data, bytes) else data.strip().encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def estimate_tokens(text: str) -> int:

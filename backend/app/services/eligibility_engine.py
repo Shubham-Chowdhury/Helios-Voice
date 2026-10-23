@@ -18,8 +18,28 @@ INCOME_BRACKET_RANKS = {
     "1_to_2_5_lakh": 2,
     "2_5_to_5_lakh": 3,
     "5_to_8_lakh": 4,
+    "above_5_lakh": 4,
     "above_8_lakh": 5,
 }
+
+CATEGORY_NORMALIZATION = {
+    "general": "general",
+    "gen": "general",
+    "सामान्य": "general",
+    "obc": "obc",
+    "अन्य पिछड़ा वर्ग": "obc",
+    "sc": "sc",
+    "अनुसूचित जाति": "sc",
+    "st": "st",
+    "अनुसूचित जनजाति": "st",
+}
+
+
+def _normalize_category(val: Any) -> str | None:
+    if val is None:
+        return None
+    s = str(val).strip().lower()
+    return CATEGORY_NORMALIZATION.get(s, s)
 
 
 def _compare_values(user_val: Any, operator: str, expected_val: Any) -> bool:
@@ -103,10 +123,40 @@ def evaluate_scheme(scheme: SchemeRecord, demographics: UserDemographics, user_i
                 "isMandatory": True,
             })
 
+    # Normalized user category and income
+    user_cat = _normalize_category(
+        user_dict.get("socialCategory") or user_dict.get("casteCategory") or user_dict.get("category")
+    )
+    user_income = user_dict.get("annualIncomeBracket") or user_dict.get("incomeBracket") or user_dict.get("income")
+
+    # Statutory Scheme-level checks for SC/ST specific benefits
+    is_sc_specific = (
+        "-sc" in scheme.id.lower()
+        or "(sc)" in scheme.title.lower()
+        or "for sc" in scheme.title.lower()
+        or "scheduled caste" in scheme.title.lower()
+        or "अनुसूचित जाति" in scheme.title.lower()
+    )
+
     evaluated_criteria: list[CriteriaEvaluationItem] = []
     missing_items: list[MissingInformationItem] = []
     has_failed_mandatory = False
     has_unknown_mandatory = False
+
+    # Immediate hard exclusion: General category cannot receive SC-reserved schemes
+    if is_sc_specific and user_cat == "general":
+        has_failed_mandatory = True
+        evaluated_criteria.append(
+            CriteriaEvaluationItem(
+                criterionId="statutory-sc-category-exclusion",
+                criterionLabel="Social Category (SC Reservation)",
+                expectedCondition="in ['sc']",
+                userProvidedValue="general",
+                status="failed",
+                explanation="Condition not met: This scheme is strictly reserved for Scheduled Caste (SC) applicants. General category citizens are statutorily ineligible.",
+                isMandatory=True,
+            )
+        )
 
     for rule in rules:
         cid = rule.get("criterionId", f"rule-{len(evaluated_criteria)+1}")
@@ -117,7 +167,17 @@ def evaluate_scheme(scheme: SchemeRecord, demographics: UserDemographics, user_i
         expected = rule.get("expectedValue")
         is_mandatory = rule.get("isMandatory", True)
 
-        user_val = user_dict.get(field)
+        # Multi-alias field resolution
+        if field in ("socialCategory", "casteCategory", "category"):
+            user_val = user_cat
+            # If scheme specifies SC in ID/title, category is ALWAYS mandatory
+            if is_sc_specific:
+                is_mandatory = True
+                expected = ["sc"]
+        elif field in ("annualIncomeBracket", "incomeBracket", "income"):
+            user_val = user_income
+        else:
+            user_val = user_dict.get(field)
 
         # Check for missing demographic value
         if user_val is None:

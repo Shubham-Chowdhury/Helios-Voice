@@ -16,7 +16,6 @@ if hasattr(sys.stdout, "reconfigure"):
 from app.services.llm.groq_provider import GroqProvider, mask_api_key
 
 
-
 async def main() -> int:
     print("=" * 68)
     print("Helios Find My Yojna — GroqCloud Provider Connectivity Check")

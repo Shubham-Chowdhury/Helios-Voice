@@ -31,9 +31,17 @@ STOPWORDS = {
     "by", "can", "details", "do", "for", "from", "get", "has", "have", "how", "i",
     "if", "in", "is", "it", "its", "me", "more", "my", "no", "not", "of", "on", "or",
     "our", "please", "scheme", "schemes", "so", "some", "tell", "than", "that", "the",
-    "their", "them", "then", "there", "these", "they", "this", "to", "was", "we",
+    "their", "them", "then", "there", "these", "they", "this", "to", "under", "was", "we",
     "what", "when", "where", "which", "who", "will", "with", "would", "you", "your",
 }
+
+
+def normalize_token(w: str) -> str:
+    """Normalize plural/singular variations to improve lexical recall."""
+    w = w.lower()
+    if len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+        return w[:-1]
+    return w
 
 
 class HybridRetriever:
@@ -44,15 +52,25 @@ class HybridRetriever:
         self.rrf_k = rrf_k
 
     @staticmethod
-    def _lexical_score(query_tokens: set[str], text: str) -> float:
-        """Compute term-frequency overlap score normalized by length."""
+    def _lexical_score(query_tokens: set[str], text: str, title: str = "") -> float:
+        """Compute term-frequency overlap score normalized by length with scheme title boost."""
         if not query_tokens or not text:
             return 0.0
-        text_tokens = re.findall(r"\b\w+\b", text.lower())
+        norm_q_tokens = {normalize_token(t) for t in query_tokens}
+        text_tokens = [normalize_token(t) for t in re.findall(r"\b\w+\b", text.lower())]
         if not text_tokens:
             return 0.0
-        match_count = sum(1 for t in text_tokens if t in query_tokens)
-        return match_count / (len(text_tokens) ** 0.5)
+        match_count = sum(1 for t in text_tokens if t in norm_q_tokens)
+
+        title_boost = 0.0
+        if title:
+            title_tokens = [normalize_token(t) for t in re.findall(r"\b\w+\b", title.lower())]
+            if title_tokens:
+                title_matches = sum(1 for t in title_tokens if t in norm_q_tokens)
+                title_overlap = title_matches / len(title_tokens)
+                title_boost = (title_matches * 1.5) + (2.5 if title_overlap >= 0.35 else 0.0)
+
+        return (match_count + title_boost) / (max(12, len(text_tokens)) ** 0.5)
 
     async def search(
         self,
@@ -101,7 +119,9 @@ class HybridRetriever:
             c_vec = np.array(chunk.embedding, dtype=np.float32)
             # Dot product == cosine similarity because both vectors are unit normalized
             dense_sim = float(np.dot(q_vec, c_vec))
-            lex_score = self._lexical_score(q_tokens, f"{doc.title} {chunk.section_title} {chunk.chunk_text}")
+            lex_score = self._lexical_score(
+                q_tokens, f"{chunk.section_title} {chunk.chunk_text}", title=doc.title
+            )
 
             scored_items.append({
                 "chunk": chunk,

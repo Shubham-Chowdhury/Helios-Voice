@@ -29,9 +29,9 @@ class SignalNotificationRecord(Base, TimestampMixin):
     is_read: Mapped[bool] = mapped_column(Boolean, default=False, index=True, nullable=False)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    delivery_status: Mapped[str] = mapped_column(String(32), default="delivered", nullable=False)
+    delivery_status: Mapped[str] = mapped_column(String(32), default="in_app_only", nullable=False)
     delivered_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=True
+        DateTime(timezone=True), default=None, nullable=True
     )
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_synthetic_notification: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

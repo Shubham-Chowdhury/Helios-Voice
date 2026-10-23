@@ -10,12 +10,16 @@ from app.api.v1.router import api_v1_router
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import setup_logging
+from app.db.base import Base
+from app.db.session import engine
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup tasks
     setup_logging(debug=settings.DEBUG)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
     yield
     # Shutdown cleanup
 
@@ -50,6 +54,8 @@ def create_application() -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        if request.headers.get("Access-Control-Request-Private-Network") or request.headers.get("access-control-request-private-network"):
+            response.headers["Access-Control-Allow-Private-Network"] = "true"
         if request_id:
             response.headers["X-Request-ID"] = request_id
         return response

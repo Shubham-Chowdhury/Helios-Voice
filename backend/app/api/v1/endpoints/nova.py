@@ -79,12 +79,12 @@ async def check_gemini_status() -> ApiResponse[dict[str, Any]]:
 @router.post(
     "/rag/ingest",
     response_model=ApiResponse[dict[str, Any]],
-    summary="Trigger Multi-Source Welfare Ingestion & Vector Indexing",
+    summary="Trigger Authoritative Welfare Ingestion & Vector Indexing",
 )
 async def trigger_rag_ingestion(
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[dict[str, Any]]:
-    """Ingest welfare schemes from myScheme, India.gov.in, NSP, and data.gov.in with SHA-256 change detection."""
+    """Ingest published welfare schemes from our authoritative knowledge database with SHA-256 change detection."""
     pipeline = IngestionPipeline()
     summary = await pipeline.run_pipeline(db, auto_commit=True)
     return ApiResponse.ok({

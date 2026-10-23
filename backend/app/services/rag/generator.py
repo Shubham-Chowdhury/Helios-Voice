@@ -3,6 +3,7 @@
 import logging
 import os
 import re
+from typing import Any
 
 logger = logging.getLogger(__name__)
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,7 +17,12 @@ from app.services.nova_service import (
     LEGAL_REPRESENTATION_PATTERNS,
     PROMPT_INJECTION_PATTERNS,
 )
-from app.services.rag.retriever import STOPWORDS, HybridRetriever, RetrievalResult
+from app.services.rag.retriever import (
+    STOPWORDS,
+    HybridRetriever,
+    RetrievalResult,
+    normalize_token,
+)
 
 
 class GroundedRAGGenerator:
@@ -75,6 +81,9 @@ class GroundedRAGGenerator:
                     domain_seen.add(clean_gm)
                     citations.append(clean_gm)
 
+        if "myscheme.gov.in" not in domain_seen:
+            citations.append("myscheme.gov.in")
+
         # Build composite response from top chunks
         top_res = results[0]
         # Clean section header prefix for citizen presentation
@@ -87,17 +96,27 @@ class GroundedRAGGenerator:
         ]
 
         seen_sections = {top_res.section_title}
+        seen_other_schemes: dict[str, set[str]] = {}
         for other_res in results[1:]:
-            sec_text = re.sub(r"\[Scheme:[^\]]+\]\s*\[Section:[^\]]+\]\s*", "", other_res.chunk_text)
-            if other_res.scheme_title == top_res.scheme_title:
+            sec_text = re.sub(r"\[Scheme:[^\]]+\]\s*\[Section:[^\]]+\]\s*", "", other_res.chunk_text).strip()
+            is_same_scheme = (
+                other_res.scheme_title == top_res.scheme_title
+                or other_res.document_id == top_res.document_id
+                or ("PM-KISAN" in other_res.scheme_title and "PM-KISAN" in top_res.scheme_title)
+                or ("Ayushman" in other_res.scheme_title and "Ayushman" in top_res.scheme_title)
+            )
+            if is_same_scheme:
                 if other_res.section_title not in seen_sections:
                     seen_sections.add(other_res.section_title)
                     lines.append("")
                     lines.append(f"**{other_res.section_title} Details:**")
-                    lines.append(sec_text.strip())
+                    lines.append(sec_text)
             else:
-                lines.append("")
-                lines.append(f"Related scheme: **{other_res.scheme_title}** also offers relevant support.")
+                s_seen = seen_other_schemes.setdefault(other_res.scheme_title, set())
+                if other_res.section_title not in s_seen and len(s_seen) < 2:
+                    s_seen.add(other_res.section_title)
+                    lines.append("")
+                    lines.append(f"Related scheme: **{other_res.scheme_title}** ({other_res.section_title}):\n{sec_text}")
 
         reply = "\n".join(lines)
         return reply, citations, suggested_actions[:3]
@@ -108,6 +127,7 @@ class GroundedRAGGenerator:
         query: str,
         category: str | None = None,
         state: str | None = None,
+        source_name: str | None = None,
     ) -> NovaChatResponse:
         """Process citizen inquiry through safety boundary checks, hybrid retrieval, and grounded synthesis."""
         normalized = query.strip().lower()
@@ -177,12 +197,20 @@ class GroundedRAGGenerator:
                 )
 
         # 5. Hybrid retrieval over indexed knowledge chunks
+        search_kwargs: dict[str, Any] = {
+            "category": category,
+            "state": state,
+            "top_k": 8,
+        }
+        import inspect
+        sig = inspect.signature(self.retriever.search)
+        if "source_name" in sig.parameters or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
+            search_kwargs["source_name"] = source_name if source_name is not None else "our_knowledge_store"
+
         results = await self.retriever.search(
             session=session,
             query=query,
-            category=category,
-            state=state,
-            top_k=5,
+            **search_kwargs,
         )
 
         all_q_words = set(re.findall(r"\b\w+\b", query.lower()))
@@ -191,15 +219,19 @@ class GroundedRAGGenerator:
         # Check if top results have substantive lexical presence or high dense similarity
         has_substantive_match = False
         if results and substantive_q_words:
-            top_text = f"{results[0].scheme_title} {results[0].chunk_text}".lower()
-            matched_words = [w for w in substantive_q_words if w in top_text]
-            match_ratio = len(matched_words) / len(substantive_q_words)
-            if (
-                (len(matched_words) >= 2 and match_ratio >= 0.30)
-                or (len(matched_words) >= 1 and len(substantive_q_words) == 1 and results[0].dense_score >= 0.50)
-                or results[0].dense_score >= 0.72
-            ):
-                has_substantive_match = True
+            norm_q_words = {normalize_token(w) for w in substantive_q_words}
+            for cand in results[:3]:
+                cand_text = f"{cand.scheme_title} {cand.chunk_text}".lower()
+                cand_tokens = [normalize_token(t) for t in re.findall(r"\b\w+\b", cand_text)]
+                matched_words = [w for w in norm_q_words if w in cand_tokens]
+                match_ratio = len(matched_words) / len(norm_q_words)
+                if (
+                    (len(matched_words) >= 2 and match_ratio >= 0.30)
+                    or (len(matched_words) >= 1 and len(norm_q_words) == 1 and cand.dense_score >= 0.50)
+                    or cand.dense_score >= 0.70
+                ):
+                    has_substantive_match = True
+                    break
 
         # Filter out queries with zero meaningful similarity or unsupported topics
         if not results or not has_substantive_match:

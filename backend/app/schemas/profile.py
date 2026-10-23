@@ -36,11 +36,12 @@ class NotificationPreferences(BaseModel):
 
 
 class ConsentRecord(BaseModel):
+    model_config = {"extra": "allow"}
     hasConsentedToEligibilityMatching: bool = True
     hasConsentedToDocumentAnalysis: bool = True
     hasConsentedToAnonymousAnalytics: bool = False
     allowDataRetentionForContinuousMatching: bool = True
-    consentTimestamp: str
+    consentTimestamp: str | None = None
     consentVersion: str = "1.2.0"
 
 
@@ -59,9 +60,16 @@ class UserProfile(BaseModel):
 
 
 class ProfileUpdate(BaseModel):
+    model_config = {"extra": "allow"}
     displayName: str | None = None
     email: str | None = None
     phoneNumberMasked: str | None = None
+    state: str | None = None
+    age: int | None = None
+    occupation: str | None = None
+    incomeBracket: str | None = None
+    casteCategory: str | None = None
+    educationLevel: str | None = None
     demographics: dict[str, Any] | None = None
     preferredLanguage: str | None = None
     notificationPreferences: dict[str, Any] | None = None

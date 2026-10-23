@@ -48,12 +48,15 @@ async def list_schemes(
     state: str | None = Query(None, description="Filter by Indian State/UT"),
     jurisdiction: str | None = Query(None, description="Filter by central, state, or joint"),
     q: str | None = Query(None, description="Free text search query"),
+    include_synthetic: bool = Query(False, description="Include synthetic test schemes (Demo Mode only)"),
     page: int = Query(1, ge=1, description="Page number"),
     page_size: int = Query(10, ge=1, le=100, description="Page size"),
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[PaginatedResponse[YojnaScheme]]:
     """List schemes with category, state, jurisdiction, and keyword filtering."""
-    stmt = select(SchemeRecord)
+    stmt = select(SchemeRecord).where(SchemeRecord.publication_status == "published")
+    if not include_synthetic:
+        stmt = stmt.where(SchemeRecord.is_synthetic_record.is_(False))
 
     if category:
         stmt = stmt.where(SchemeRecord.category == category)
@@ -107,17 +110,24 @@ async def list_schemes(
 @router.get("/schemes/search", response_model=ApiResponse[list[YojnaScheme]])
 async def search_schemes(
     q: str = Query(..., min_length=1, description="Search term query"),
+    include_synthetic: bool = Query(False, description="Include synthetic test schemes (Demo Mode only)"),
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[list[YojnaScheme]]:
     """Full-text keyword search across scheme titles, summaries, and tags."""
     query_pattern = f"%{q.strip().lower()}%"
-    stmt = select(SchemeRecord).where(
-        or_(
-            SchemeRecord.title.ilike(query_pattern),
-            SchemeRecord.summary.ilike(query_pattern),
-            SchemeRecord.tagline.ilike(query_pattern),
+    stmt = (
+        select(SchemeRecord)
+        .where(
+            SchemeRecord.publication_status == "published",
+            or_(
+                SchemeRecord.title.ilike(query_pattern),
+                SchemeRecord.summary.ilike(query_pattern),
+                SchemeRecord.tagline.ilike(query_pattern),
+            ),
         )
     )
+    if not include_synthetic:
+        stmt = stmt.where(SchemeRecord.is_synthetic_record.is_(False))
     result = await db.execute(stmt)
     records = result.scalars().all()
     return ApiResponse.ok([_to_scheme_schema(r) for r in records])
@@ -129,7 +139,11 @@ async def get_scheme_by_slug(
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[YojnaScheme]:
     """Retrieve full scheme details by SEO slug."""
-    stmt = select(SchemeRecord).where(SchemeRecord.slug == slug)
+    stmt = select(SchemeRecord).where(
+        SchemeRecord.slug == slug,
+        SchemeRecord.publication_status == "published",
+        SchemeRecord.is_synthetic_record.is_(False),
+    )
     result = await db.execute(stmt)
     record = result.scalars().first()
 
@@ -150,7 +164,7 @@ async def get_scheme_by_id(
     """Retrieve full scheme details by ID."""
     record = await db.get(SchemeRecord, id)
 
-    if not record:
+    if not record or record.publication_status != "published" or record.is_synthetic_record:
         raise NotFoundException(
             code="SCHEME_NOT_FOUND",
             message=f"Scheme with ID '{id}' was not found.",

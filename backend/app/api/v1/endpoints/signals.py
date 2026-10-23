@@ -62,7 +62,8 @@ async def mark_as_read(
 
     record.is_read = True
     record.read_at = datetime.now(UTC)
-    record.delivery_status = "read"
+    if record.delivery_status != "in_app_only":
+        record.delivery_status = "read"
     await db.commit()
     await db.refresh(record)
 
@@ -77,6 +78,8 @@ async def mark_all_as_read(
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[bool]:
     """Mark all unread notifications for a citizen as read in a single atomic transaction."""
+    from sqlalchemy import case
+
     enforce_owner_or_demo(payload.user_id, request)
 
     now = datetime.now(UTC)
@@ -89,7 +92,10 @@ async def mark_all_as_read(
         .values(
             is_read=True,
             read_at=now,
-            delivery_status="read",
+            delivery_status=case(
+                (SignalNotificationRecord.delivery_status == "in_app_only", "in_app_only"),
+                else_="read",
+            ),
         )
     )
     await db.execute(stmt)

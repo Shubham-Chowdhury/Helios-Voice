@@ -62,8 +62,8 @@ export class SpeechRecognitionService {
     }
 
     this.language = language;
-    // Set speech language to Indian variant
-    this.recognition.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
+    // Set speech language to Indian variant (hi-IN handles Hindi and Hinglish loanwords)
+    this.recognition.lang = language === 'en' ? 'en-IN' : 'hi-IN';
 
     this.recognition.onstart = () => {
       this.isListening = true;

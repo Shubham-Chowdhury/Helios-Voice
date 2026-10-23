@@ -19,6 +19,7 @@ async def create_signal_notification(
     related_application_id: str | None = None,
     action_target_uri: str | None = None,
     action_label: str | None = None,
+    delivery_status: str = "in_app_only",
     expires_at: datetime | None = None,
     is_synthetic: bool = False,
 ) -> SignalNotificationRecord:
@@ -39,8 +40,8 @@ async def create_signal_notification(
         action_label=action_label,
         is_read=False,
         read_at=None,
-        delivery_status="delivered",
-        delivered_at=now,
+        delivery_status=delivery_status,
+        delivered_at=None,
         expires_at=expires_at,
         is_synthetic_notification=is_synthetic,
     )

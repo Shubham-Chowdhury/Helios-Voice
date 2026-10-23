@@ -1,4 +1,4 @@
-import type { LanguageDetectionResult } from './types';
+import type { LanguageCode, LanguageDetectionResult } from './types';
 
 // Devanagari character range: U+0900 to U+097F
 const DEVANAGARI_REGEX = /[\u0900-\u097F]/;
@@ -25,17 +25,52 @@ const ENGLISH_KEYWORDS = new Set([
   'yes', 'no', 'skip', 'cancel', 'submit', 'verify', 'help'
 ]);
 
+const EXPLICIT_ENGLISH_COMMANDS = [
+  'switch to english', 'speak in english', 'talk in english', 'english please',
+  'change to english', 'in english', 'अंग्रेजी में बात करो', 'अंग्रेजी'
+];
+
+const EXPLICIT_HINDI_COMMANDS = [
+  'switch to hindi', 'speak in hindi', 'talk in hindi', 'hindi please',
+  'change to hindi', 'in hindi', 'हिंदी में बात करो', 'हिंदी में बोलो', 'हिंदी'
+];
+
+const EXPLICIT_HINGLISH_COMMANDS = [
+  'switch to hinglish', 'speak in hinglish', 'talk in hinglish', 'hinglish please',
+  'हिंग्लिश'
+];
+
+// Single greeting / acknowledgement words that should NEVER trigger an automatic language flip
+const ISOLATED_COMMON_TOKENS = new Set([
+  'hello', 'hi', 'hey', 'namaste', 'namaskar', 'pranam', 'yes', 'no', 'haan', 'nahi',
+  'ok', 'okay', 'theek', 'sure', 'start', 'shuru', 'karo', 'please', 'thanks', 'thank you'
+]);
+
 /**
- * Detects whether an utterance is primarily Hindi or English,
+ * Detects whether an utterance is primarily Hindi, English, or Hinglish,
  * handling both Devanagari script and Latin/Roman transliterated Hindi (Hinglish).
+ * Prevents accidental flipping on isolated single-word utterances like "hello".
  */
-export function detectLanguage(text: string): LanguageDetectionResult {
+export function detectLanguage(text: string, currentLanguage: LanguageCode = 'hi'): LanguageDetectionResult {
   const clean = text.trim();
   if (!clean) {
-    return { detectedLanguage: 'en', confidence: 0.5, reason: 'empty_input' };
+    return { detectedLanguage: currentLanguage, confidence: 0.5, reason: 'empty_input' };
   }
 
-  // 1. Direct Devanagari Script match
+  const lower = clean.toLowerCase();
+
+  // 1. Explicit language switch commands (high confidence)
+  if (EXPLICIT_HINDI_COMMANDS.some(cmd => lower.includes(cmd))) {
+    return { detectedLanguage: 'hi', confidence: 0.99, reason: 'explicit_hindi_command' };
+  }
+  if (EXPLICIT_ENGLISH_COMMANDS.some(cmd => lower.includes(cmd))) {
+    return { detectedLanguage: 'en', confidence: 0.99, reason: 'explicit_english_command' };
+  }
+  if (EXPLICIT_HINGLISH_COMMANDS.some(cmd => lower.includes(cmd))) {
+    return { detectedLanguage: 'hinglish', confidence: 0.99, reason: 'explicit_hinglish_command' };
+  }
+
+  // 2. Direct Devanagari Script match
   let devanagariCount = 0;
   for (let i = 0; i < clean.length; i++) {
     if (DEVANAGARI_REGEX.test(clean[i])) {
@@ -54,10 +89,19 @@ export function detectLanguage(text: string): LanguageDetectionResult {
     }
   }
 
-  // 2. Tokenize Roman words for Hinglish vs English detection
-  const words = clean.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  // 3. Tokenize Roman words
+  const words = lower.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
   if (words.length === 0) {
-    return { detectedLanguage: 'en', confidence: 0.5, reason: 'no_alphabetic_tokens' };
+    return { detectedLanguage: currentLanguage, confidence: 0.5, reason: 'no_alphabetic_tokens' };
+  }
+
+  // CRITICAL REQUIREMENT: Do NOT switch language on isolated common words like "hello", "hi", "yes"
+  if (words.length <= 2 && words.every(w => ISOLATED_COMMON_TOKENS.has(w))) {
+    return {
+      detectedLanguage: currentLanguage,
+      confidence: 0.4,
+      reason: 'isolated_greeting_or_token',
+    };
   }
 
   let hindiScore = 0;
@@ -72,6 +116,15 @@ export function detectLanguage(text: string): LanguageDetectionResult {
     }
   }
 
+  // If mixed Hindi/English vocabulary in Roman script -> Hinglish
+  if (hindiScore > 0 && englishScore > 0 && words.length >= 3) {
+    return {
+      detectedLanguage: 'hinglish',
+      confidence: 0.85,
+      reason: 'mixed_hinglish_vocabulary',
+    };
+  }
+
   if (hindiScore > englishScore) {
     const confidence = Math.min(0.95, 0.6 + (hindiScore / (words.length + 1)) * 0.4);
     return {
@@ -81,19 +134,20 @@ export function detectLanguage(text: string): LanguageDetectionResult {
     };
   }
 
-  if (englishScore > 0) {
+  // Require sustained English preference (at least 3 words and clear English score) to switch
+  if (englishScore >= 2 && words.length >= 3) {
     const confidence = Math.min(0.95, 0.6 + (englishScore / (words.length + 1)) * 0.4);
     return {
       detectedLanguage: 'en',
       confidence,
-      reason: 'english_keywords_detected',
+      reason: 'sustained_english_utterance',
     };
   }
 
-  // Default to English if ambiguous, but with low confidence
+  // Default to current language without flipping
   return {
-    detectedLanguage: 'en',
+    detectedLanguage: currentLanguage,
     confidence: 0.5,
-    reason: 'ambiguous_default_en',
+    reason: 'retained_current_language',
   };
 }

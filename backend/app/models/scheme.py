@@ -37,6 +37,9 @@ class SchemeRecord(Base, TimestampMixin):
 
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     popularity_score: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    publication_status: Mapped[str] = mapped_column(
+        String(32), default="published", index=True, nullable=False
+    )
     published_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )

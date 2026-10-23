@@ -34,8 +34,9 @@ class Settings(BaseSettings):
     # Database connection string
     DATABASE_URL: str = "sqlite+aiosqlite:///./helios_dev.db"
 
-    # Security
+    # Security & Administration
     SECRET_KEY: str = "helios-development-secret-key-change-in-production-123456789"
+    ADMIN_API_KEY: str = "helios_adm_secret_9f8b4c2e1d7a3560_prod_local"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 
     # SSRF & Network Protection limits
@@ -62,6 +63,20 @@ class Settings(BaseSettings):
     GEMINI_TIMEOUT_SECONDS: float = 12.0
     GEMINI_TEMPERATURE: float = 0.2
     GEMINI_MAX_OUTPUT_TOKENS: int = 1024
+
+    @property
+    def masked_groq_key(self) -> str:
+        if not self.GROQ_API_KEY:
+            return "gsk_...none"
+        if len(self.GROQ_API_KEY) <= 8:
+            return "gsk_***"
+        return f"{self.GROQ_API_KEY[:4]}...{self.GROQ_API_KEY[-4:]}"
+
+    @property
+    def masked_admin_key(self) -> str:
+        if not self.ADMIN_API_KEY:
+            return "adm_...none"
+        return f"{self.ADMIN_API_KEY[:6]}...{self.ADMIN_API_KEY[-4:]}"
 
 
 settings = Settings()

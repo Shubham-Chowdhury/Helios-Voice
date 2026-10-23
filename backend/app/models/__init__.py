@@ -1,6 +1,7 @@
 """Models index aggregating all database entities."""
 
 from app.db.base import Base
+from app.models.automation import AutomationReportRecord
 from app.models.document import DocumentVaultRecord
 from app.models.eligibility import EligibilityEvaluationRecord
 from app.models.pulse import PulseUpdateRecord
@@ -13,6 +14,7 @@ from app.models.user import ConsentAuditRecord, UserProfileRecord, UserRecord
 
 __all__ = [
     "ApplicationRecord",
+    "AutomationReportRecord",
     "Base",
     "ConsentAuditRecord",
     "DocumentVaultRecord",

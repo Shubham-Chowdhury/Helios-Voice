@@ -10,10 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.rag import RAGChunkRecord, RAGDocumentRecord
 from app.services.rag.adapters.base import BaseIngestionAdapter, IngestedDocument
-from app.services.rag.adapters.data_gov import DataGovAdapter
-from app.services.rag.adapters.india_gov import IndiaGovAdapter
-from app.services.rag.adapters.myscheme import MySchemeAdapter
-from app.services.rag.adapters.nsp import NspAdapter
+from app.services.rag.adapters.our_knowledge import OurKnowledgeAdapter
 from app.services.rag.embeddings import BaseEmbeddingProvider, get_default_embedder
 from app.services.rag.processor import compute_sha256, semantic_chunk_document
 
@@ -33,7 +30,7 @@ class IngestionSummary:
 
 
 class IngestionPipeline:
-    """Manages multi-source welfare data ingestion, hash-based change detection, and vector indexing."""
+    """Manages internal published welfare data ingestion, hash-based change detection, and vector indexing."""
 
     def __init__(
         self,
@@ -41,10 +38,7 @@ class IngestionPipeline:
         embedder: BaseEmbeddingProvider | None = None,
     ):
         self.adapters = adapters or [
-            MySchemeAdapter(),
-            IndiaGovAdapter(),
-            NspAdapter(),
-            DataGovAdapter(),
+            OurKnowledgeAdapter(),
         ]
         self.embedder = embedder or get_default_embedder()
 

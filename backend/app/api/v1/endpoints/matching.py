@@ -28,10 +28,10 @@ async def evaluate_single_scheme(
 ) -> ApiResponse[SchemeEligibilityMatch]:
     """Evaluate citizen profile demographics against a specific scheme's rules."""
     scheme = await db.get(SchemeRecord, schemeId)
-    if not scheme:
+    if not scheme or scheme.publication_status != "published" or scheme.is_synthetic_record:
         raise NotFoundException(
             code="SCHEME_NOT_FOUND",
-            message=f"Scheme with ID '{schemeId}' was not found.",
+            message=f"Scheme with ID '{schemeId}' was not found or is not published.",
         )
 
     user_id = get_authenticated_user_id(request)
@@ -51,7 +51,11 @@ async def batch_evaluate_schemes(
 
     # Cap batch evaluation limit to prevent unbounded processing
     capped_ids = body.scheme_ids[:50]
-    stmt = select(SchemeRecord).where(SchemeRecord.id.in_(capped_ids))
+    stmt = select(SchemeRecord).where(
+        SchemeRecord.id.in_(capped_ids),
+        SchemeRecord.publication_status == "published",
+        SchemeRecord.is_synthetic_record.is_(False),
+    )
     result = await db.execute(stmt)
     schemes = {s.id: s for s in result.scalars().all()}
 

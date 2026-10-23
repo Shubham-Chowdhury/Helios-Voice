@@ -4,7 +4,7 @@
 
 export type VoiceState = 'idle' | 'listening' | 'processing' | 'speaking' | 'error';
 
-export type LanguageCode = 'hi' | 'en';
+export type LanguageCode = 'hi' | 'en' | 'hinglish';
 
 export interface VoiceTranscriptResult {
   transcript: string;
@@ -31,4 +31,5 @@ export interface SpeechSynthesisOptions {
   onStart?: () => void;
   onEnd?: () => void;
   onError?: (error: any) => void;
+  onFallbackVoice?: (fallbackLang: string, voiceName: string) => void;
 }

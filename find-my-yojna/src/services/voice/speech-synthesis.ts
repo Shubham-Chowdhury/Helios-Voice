@@ -41,23 +41,32 @@ class SpeechSynthesisService {
     }
   }
 
-  private getBestVoice(language: LanguageCode): SpeechSynthesisVoice | null {
+  public hasNativeHindiVoice(): boolean {
     if (!this.voicesLoaded) {
       this.loadVoices();
     }
-    const targetTag = language === 'hi' ? 'hi-IN' : 'en-IN';
-    const fallbackTag = language === 'hi' ? 'hi' : 'en';
+    return this.voices.some(v => v.lang.toLowerCase().startsWith('hi'));
+  }
+
+  public getBestVoice(language: LanguageCode): { voice: SpeechSynthesisVoice | null; isFallback: boolean } {
+    if (!this.voicesLoaded) {
+      this.loadVoices();
+    }
+    const isHindiTarget = language === 'hi' || language === 'hinglish';
+    const targetTag = isHindiTarget ? 'hi-IN' : 'en-IN';
+    const prefixTag = isHindiTarget ? 'hi' : 'en';
 
     // 1. Exact match (e.g. hi-IN or en-IN)
     let match = this.voices.find(v => v.lang.toLowerCase() === targetTag.toLowerCase());
-    if (match) return match;
+    if (match) return { voice: match, isFallback: false };
 
-    // 2. Language prefix match (e.g. hi or en-US)
-    match = this.voices.find(v => v.lang.toLowerCase().startsWith(fallbackTag));
-    if (match) return match;
+    // 2. Language prefix match (e.g. hi or en)
+    match = this.voices.find(v => v.lang.toLowerCase().startsWith(prefixTag));
+    if (match) return { voice: match, isFallback: false };
 
-    // 3. Any default voice
-    return this.voices.find(v => v.default) || (this.voices.length > 0 ? this.voices[0] : null);
+    // 3. Fallback voice if Hindi was requested but no Hindi voice exists
+    const fallbackVoice = this.voices.find(v => v.default) || (this.voices.length > 0 ? this.voices[0] : null);
+    return { voice: fallbackVoice, isFallback: isHindiTarget };
   }
 
   public speak(text: string, options: SpeechSynthesisOptions): void {
@@ -77,13 +86,18 @@ class SpeechSynthesisService {
 
     try {
       const utterance = new SpeechSynthesisUtterance(cleanText);
-      const voice = this.getBestVoice(options.language);
+      const { voice, isFallback } = this.getBestVoice(options.language);
       if (voice) {
         utterance.voice = voice;
       }
-      utterance.lang = options.language === 'hi' ? 'hi-IN' : 'en-IN';
-      utterance.rate = options.rate ?? (options.language === 'hi' ? 0.95 : 1.0);
+      const isHindiTarget = options.language === 'hi' || options.language === 'hinglish';
+      utterance.lang = isHindiTarget ? 'hi-IN' : 'en-IN';
+      utterance.rate = options.rate ?? (isHindiTarget ? 0.95 : 1.0);
       utterance.pitch = options.pitch ?? 1.0;
+
+      if (isFallback) {
+        options.onFallbackVoice?.(voice?.lang || 'en', voice?.name || 'Default System Voice');
+      }
 
       utterance.onstart = () => {
         options.onStart?.();

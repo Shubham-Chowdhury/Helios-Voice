@@ -58,10 +58,11 @@ export type SignalCategory =
   | 'vault_readiness';      // Document expiry or missing certificate alert
 
 export type DeliveryConfirmationStatus =
-  | 'pending'    // Scheduled or dispatch in progress
-  | 'delivered'  // Confirmed delivered to citizen device/channel
-  | 'failed'     // Network or channel delivery failure
-  | 'read';      // Explicitly acknowledged by citizen
+  | 'pending'      // Scheduled or dispatch in progress
+  | 'delivered'    // Confirmed delivered to citizen device/channel
+  | 'failed'       // Network or channel delivery failure
+  | 'read'         // Explicitly acknowledged by citizen
+  | 'in_app_only'; // Available within the in-app notification center
 
 export interface SignalNotification {
   id: NotificationId;

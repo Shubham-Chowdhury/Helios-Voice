@@ -9,7 +9,11 @@ export interface VoiceHeaderProps {
   onResetConversation: () => void;
   onOpenProfile: () => void;
   profileCompletedCount: number;
+  onOpenAdminKnowledge?: () => void;
+  onOpenMySchemes?: () => void;
+  trackedSchemesCount?: number;
 }
+
 
 export const VoiceHeader: React.FC<VoiceHeaderProps> = ({
   language,
@@ -19,6 +23,9 @@ export const VoiceHeader: React.FC<VoiceHeaderProps> = ({
   onResetConversation,
   onOpenProfile,
   profileCompletedCount,
+  onOpenAdminKnowledge,
+  onOpenMySchemes,
+  trackedSchemesCount,
 }) => {
   return (
     <header
@@ -107,24 +114,104 @@ export const VoiceHeader: React.FC<VoiceHeaderProps> = ({
           <span>{profileCompletedCount > 0 ? `${profileCompletedCount} ${language === 'hi' ? 'विवरण' : 'fields'}` : (language === 'hi' ? 'प्रोफ़ाइल' : 'Profile')}</span>
         </button>
 
-        {/* Language Switcher Button */}
+        {/* My Tracked Schemes Capsule */}
         <button
           type="button"
-          onClick={() => onLanguageChange(language === 'hi' ? 'en' : 'hi')}
-          aria-label={language === 'hi' ? 'Switch to English' : 'हिन्दी में बदलें'}
+          onClick={onOpenMySchemes}
+          title={language === 'hi' ? 'मेरी ट्रैक की गई योजनाएं' : 'View My Tracked Schemes'}
           style={{
-            padding: '0.35rem 0.75rem',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.35rem',
+            padding: '0.35rem 0.65rem',
             borderRadius: '9999px',
-            fontSize: '0.8rem',
-            fontWeight: 700,
-            background: 'var(--fmy-color-lavender-50, #F1F8F1)',
-            border: '1px solid var(--fmy-color-lavender-300, #A9D0AF)',
-            color: 'var(--fmy-color-lavender-900, #173F2B)',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            background: trackedSchemesCount && trackedSchemesCount > 0 ? '#ECFDF5' : 'var(--fmy-color-slate-100, #F1F5F9)',
+            border: trackedSchemesCount && trackedSchemesCount > 0 ? '1px solid #A7F3D0' : '1px solid var(--fmy-color-slate-200, #E2E8F0)',
+            color: trackedSchemesCount && trackedSchemesCount > 0 ? '#047857' : 'var(--fmy-color-slate-700, #334155)',
             cursor: 'pointer',
           }}
         >
-          {language === 'hi' ? 'English' : 'हिन्दी'}
+          <span>📋</span>
+          <span>
+            {language === 'hi' ? 'मेरी योजनाएं' : 'My Schemes'}
+            {trackedSchemesCount && trackedSchemesCount > 0 ? ` (${trackedSchemesCount})` : ''}
+          </span>
         </button>
+
+
+        {/* Visible 3-way Language Selector: Hindi, Hinglish, English */}
+        <div
+          role="radiogroup"
+          aria-label="Voice language selector"
+          style={{
+            display: 'inline-flex',
+            background: 'var(--fmy-color-slate-100, #F1F5F9)',
+            borderRadius: '9999px',
+            padding: '2px',
+            border: '1px solid var(--fmy-color-slate-200, #E2E8F0)',
+            gap: '2px',
+          }}
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked={language === 'hi'}
+            onClick={() => onLanguageChange('hi')}
+            style={{
+              padding: '0.25rem 0.55rem',
+              borderRadius: '9999px',
+              fontSize: '0.75rem',
+              fontWeight: language === 'hi' ? 700 : 500,
+              background: language === 'hi' ? '#10B981' : 'transparent',
+              color: language === 'hi' ? '#FFFFFF' : 'var(--fmy-color-slate-700, #334155)',
+              border: 'none',
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            हिन्दी
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={language === 'hinglish'}
+            onClick={() => onLanguageChange('hinglish')}
+            style={{
+              padding: '0.25rem 0.55rem',
+              borderRadius: '9999px',
+              fontSize: '0.75rem',
+              fontWeight: language === 'hinglish' ? 700 : 500,
+              background: language === 'hinglish' ? '#10B981' : 'transparent',
+              color: language === 'hinglish' ? '#FFFFFF' : 'var(--fmy-color-slate-700, #334155)',
+              border: 'none',
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            Hinglish
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={language === 'en'}
+            onClick={() => onLanguageChange('en')}
+            style={{
+              padding: '0.25rem 0.55rem',
+              borderRadius: '9999px',
+              fontSize: '0.75rem',
+              fontWeight: language === 'en' ? 700 : 500,
+              background: language === 'en' ? '#10B981' : 'transparent',
+              color: language === 'en' ? '#FFFFFF' : 'var(--fmy-color-slate-700, #334155)',
+              border: 'none',
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            English
+          </button>
+        </div>
 
         {/* Audio Sound Toggle */}
         <button
@@ -187,6 +274,35 @@ export const VoiceHeader: React.FC<VoiceHeaderProps> = ({
             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
           </svg>
         </button>
+        {/* Knowledge Admin Dashboard Navigation */}
+        {onOpenAdminKnowledge && (
+          <button
+            type="button"
+            onClick={onOpenAdminKnowledge}
+            title={language === 'hi' ? 'ज्ञान प्रबंधन डैशबोर्ड' : 'Knowledge Management Dashboard'}
+            aria-label="Open Knowledge Management Dashboard"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              padding: '0.35rem 0.65rem',
+              borderRadius: '9999px',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              background: '#0F172A',
+              color: '#FFFFFF',
+              border: 'none',
+              cursor: 'pointer',
+              marginLeft: '0.25rem',
+            }}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+            <span>{language === 'hi' ? 'ज्ञान डैशबोर्ड' : 'Admin'}</span>
+          </button>
+        )}
       </div>
     </header>
   );

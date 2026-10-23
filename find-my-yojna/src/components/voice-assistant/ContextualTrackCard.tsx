@@ -5,7 +5,17 @@ export interface RecordedApplication {
   schemeTitle: string;
   schemeTitleHi?: string;
   applicationNumber: string;
-  status: 'draft' | 'submitted' | 'under_verification' | 'approved' | 'action_required';
+  status:
+    | 'draft'
+    | 'submitted'
+    | 'submitted_externally'
+    | 'under_verification'
+    | 'approved'
+    | 'action_required'
+    | 'tracked'
+    | 'collecting_information'
+    | 'ready_for_review'
+    | 'withdrawn';
   submissionDate: string;
   lastUpdated: string;
   notes?: string;
@@ -32,10 +42,35 @@ export const ContextualTrackCard: React.FC<ContextualTrackCardProps> = ({
           text: '#047857',
         };
       case 'submitted':
+      case 'submitted_externally':
         return {
-          label: language === 'hi' ? 'जमा किया गया' : 'Submitted',
+          label: language === 'hi' ? 'बाहरी पोर्टल पर दर्ज' : 'Submitted Externally',
           bg: '#F0F9FF',
           text: '#0284C7',
+        };
+      case 'tracked':
+        return {
+          label: language === 'hi' ? 'डैशबोर्ड में ट्रैक' : 'Tracked In-App',
+          bg: '#F0FDF4',
+          text: '#15803D',
+        };
+      case 'collecting_information':
+        return {
+          label: language === 'hi' ? 'जानकारी एकत्र की जा रही है' : 'Collecting Information',
+          bg: '#FEF3C7',
+          text: '#92400E',
+        };
+      case 'ready_for_review':
+        return {
+          label: language === 'hi' ? 'समीक्षा के लिए तैयार' : 'Ready for Review',
+          bg: '#EDE9FE',
+          text: '#6D28D9',
+        };
+      case 'withdrawn':
+        return {
+          label: language === 'hi' ? 'ट्रैकिंग रद्द' : 'Withdrawn',
+          bg: '#F3F4F6',
+          text: '#4B5563',
         };
       case 'under_verification':
         return {

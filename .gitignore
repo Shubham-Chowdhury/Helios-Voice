@@ -43,9 +43,17 @@ dist/
 # Databases and storage
 *.sqlite
 *.sqlite3
-*.db
+*.db*
+*.bak*
+*.safe_backup
 uploads/
 storage/
+
+# Media & Recordings
+*.mp4
+*.webm
+*.mov
+video_frames/
 
 # IDE and OS
 .idea/
