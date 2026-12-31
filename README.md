@@ -1,175 +1,134 @@
-# Helios — Find My Yojna (Citizen Welfare Platform)
+<div align="center">
 
-[![Helios CI](https://github.com/Shubham-Chowdhury/Helios/actions/workflows/ci.yml/badge.svg)](https://github.com/Shubham-Chowdhury/Helios/actions/workflows/ci.yml)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB.svg?logo=python&logoColor=white)](https://www.python.org)
-[![React](https://img.shields.io/badge/React-18-61DAFB.svg?logo=react&logoColor=black)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00.svg)](https://www.sqlalchemy.org)
+# Helios-Voice — Find My Yojna
 
-**Helios** is a high-assurance, citizen-centric government welfare scheme discovery, eligibility evaluation, and application tracking platform designed for Indian public digital infrastructure.
+### Voice-First Citizen Welfare Discovery, Deterministic Eligibility & Application Tracking Platform
 
-It pairs a modern React + TypeScript frontend (**Find My Yojna**) with a high-performance, modular monolith FastAPI backend (**Helios Core**).
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00?style=for-the-badge)](https://www.sqlalchemy.org)
+[![Voice AI](https://img.shields.io/badge/Voice--First-Speech_UI-8B5CF6?style=for-the-badge)](#voice-first-experience)
+
+*Combines a voice-first multilingual React + TypeScript interface (**Find My Yojna**) with a modular FastAPI backend (**Helios Core**) for deterministic welfare eligibility, scam-link forensics, and grounded AI assistance.*
+
+[Voice-First Experience](#voice-first-experience) · [Architecture](#architecture) · [Core Domains](#core-domains) · [Quick Start](#quick-start)
+
+</div>
 
 ---
 
-## 🏛️ Platform Architecture & Feature Domains
+## Overview
 
-```text
-helios/
-├── backend/                   # Helios Core (FastAPI Modular Monolith)
-│   ├── alembic/               # Database migrations (async SQLAlchemy 2.0)
-│   ├── app/
-│   │   ├── api/v1/endpoints/  # Domain REST controllers
-│   │   │   ├── health.py      # Kubernetes liveness & readiness probes
-│   │   │   ├── profiles.py    # Identity, demographics & DPDP consent records
-│   │   │   ├── schemes.py     # Scheme catalog, filtering, All-India rules
-│   │   │   ├── matching.py    # Deterministic demographic eligibility engine
-│   │   │   ├── trust_scan.py  # Forensic verification & multi-layer SSRF defense
-│   │   │   ├── vault.py       # Encrypted document vault & metadata extraction
-│   │   │   ├── pulse.py       # Gazette revision ingestion & deduplication
-│   │   │   ├── signals.py     # Citizen notifications & unread tracking
-│   │   │   ├── track.py       # Application milestone guidance & checkpoints
-│   │   │   └── nova.py        # Welfare AI assistant with strict safety boundaries
-│   │   ├── core/              # Config, security, logging, error wrappers
-│   │   ├── db/                # Session factory, declarative models, fixtures
-│   │   ├── models/            # SQLAlchemy 2.0 ORM persistence models
-│   │   ├── schemas/           # Pydantic v2 domain input/output schemas
-│   │   └── services/          # Business logic & threat validation services
-│   ├── tests/                 # 75 automated unit & integration tests
-│   ├── Dockerfile             # Production container definition
-│   └── requirements.txt
-├── find-my-yojna/             # Citizen Web Application (React + Vite + TS)
-│   ├── src/
-│   │   ├── components/        # Accessible UI primitives & design tokens
-│   │   ├── services/          # HTTP production & mock development adapters
-│   │   └── types/             # Domain TypeScript interfaces & contracts
-├── docs/                      # Contract matrices, security audit & test reports
-├── .github/workflows/ci.yml   # Multi-stage CI workflow
-└── docker-compose.yml         # Containerized local dev stack (FastAPI + Postgres)
+**Helios-Voice** is a voice-first, citizen-centric government welfare discovery, eligibility evaluation, and application tracking platform built for Indian public digital infrastructure. It lets citizens speak naturally to discover Central and State schemes, confirm profile details, verify `.gov.in`/`.nic.in` portals, and track applications—backed by deterministic rules and auditable citations.
+
+---
+
+## Voice-First Experience
+
+- **Interactive Voice Orb & Live Transcript:** Real-time speech recognition (`speech-recognition.ts`), speech synthesis (`speech-synthesis.ts`), and automatic language detection (`language-detector.ts`) with accessible fallback controls.
+- **Voice Profile Normalization:** Converts spoken demographic details into structured profile updates with explicit user confirmation (`ProfileConfirmationCard`, `ProfileEditorCard`).
+- **Contextual Voice Cards:** Surfaces interactive scheme announcements, eligibility checklists, consent-gated document uploads, and application tracking cards directly inside the conversational flow.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["Find My Yojna (React 18 + TS)<br/>Voice Orb · Speech · Contextual Cards"] --> API["Helios Core (FastAPI)<br/>/api/v1/*"]
+    API --> ENG["Deterministic Engines<br/>Matching · TrustScan · Vault · Track"]
+    API --> NOVA["Nova Welfare AI & RAG<br/>Hybrid Retrieval · .gov.in Citations"]
+    ENG --> DB["Async SQLAlchemy 2.0<br/>PostgreSQL / SQLite"]
+    NOVA --> DB
 ```
 
-### Core Features
-
-1. **Discover (Scheme Catalog):** Unified search across Central and State government schemes with category, state filtering, and full-text search.
-2. **Match (Eligibility Engine):** 100% deterministic, explainable evaluation of citizen demographic profiles against scheme rules with detailed missing information discovery.
-3. **TrustScan (Scam & Fake Portal Defense):** Domain forensics for `.gov.in`/`.nic.in` authentic portals with hard SSRF validation protecting against private/cloud network probes.
-4. **Vault (Document Management):** Safe metadata tracking of citizen certificates, Aadhaar masking, and user attribute confirmation.
-5. **Pulse (Policy & Scheme Updates):** Real-time monitoring of scheme amendments, deadline extensions, and gazette notices with deduplicated ingestion.
-6. **Signals (Notifications):** Citizen alert inbox with unread tracking, atomic mark-read operations, and strict multi-tenant IDOR protection.
-7. **Track (Application Guidance):** Step-by-step application progress, officer review remarks, and citizen confirmation checkpoints.
-8. **Nova (Welfare Assistant & RAG Pipeline):** Grounded AI assistant answering citizen welfare questions using dense semantic embeddings + lexical keyword hybrid retrieval (RRF) over multi-source official government catalogs (`myScheme`, `India.gov.in`, `National Scholarship Portal`, `data.gov.in`). Features verifiable `.gov.in`/`.nic.in` citations and hard safety boundaries (prompt injection refusal, illegal bypass rejection, and zero hallucinated claims). Eligibility decisions remain strictly in the deterministic engine.
+```text
+Helios-Voice/
+├── backend/                   # Helios Core (FastAPI Modular Monolith)
+│   ├── alembic/               # Async SQLAlchemy 2.0 migrations
+│   ├── app/
+│   │   ├── api/v1/endpoints/  # health, profiles, schemes, matching, trust_scan,
+│   │   │                      # vault, pulse, signals, track, nova, pipeline, admin_knowledge
+│   │   ├── core/              # Config, security, logging & error handlers
+│   │   ├── db/                # Async session factory, declarative models & fixtures
+│   │   ├── models/            # SQLAlchemy 2.0 ORM models
+│   │   ├── schemas/           # Pydantic v2 domain contracts
+│   │   └── services/          # Eligibility, RAG, security & ingestion services
+│   ├── tests/                 # Automated backend unit & integration tests
+│   └── Dockerfile
+├── find-my-yojna/             # Voice-First Citizen Web App (React 18 + Vite + TS)
+│   ├── src/
+│   │   ├── components/        # VoiceOrb, TranscriptCard, Contextual Cards & UI primitives
+│   │   ├── services/          # Production API & mock adapters
+│   │   ├── hooks/ & utils/    # Voice assistant hooks, profile normalizer & validators
+│   │   └── voice/             # Speech recognition, synthesis & language detection
+├── docs/                      # Architecture, contracts, security & QA reports
+├── scripts/                   # Catalog export & ingestion scripts
+└── docker-compose.yml         # Local FastAPI + PostgreSQL 16 stack
+```
 
 ---
 
-## 🚀 Quickstart
+## Core Domains
+
+| Domain | Endpoint / Module | Capability |
+| :--- | :--- | :--- |
+| **Discover** | `schemes.py` | Central & State scheme catalog with category, state, and full-text search |
+| **Match** | `matching.py` | 100% deterministic, explainable demographic eligibility with missing-fact discovery |
+| **TrustScan** | `trust_scan.py` | `.gov.in` / `.nic.in` portal verification with multi-layer SSRF protection |
+| **Vault** | `vault.py` | Document metadata management, Aadhaar masking & consent-gated attribute confirmation |
+| **Pulse & Signals** | `pulse.py`, `signals.py` | Gazette revision ingestion, deduplication & citizen alert inbox with IDOR protection |
+| **Track** | `track.py` | Step-by-step application guidance, milestones & confirmation checkpoints |
+| **Nova AI** | `nova.py` | Grounded RAG welfare assistant (dense + lexical RRF) with `.gov.in`/`.nic.in` citations & safety guardrails |
+
+---
+
+## Quick Start
 
 ### Prerequisites
-
-- **Python 3.12+**
+- **Python 3.11+**
 - **Node.js 20+** and `npm`
-- **Docker & Docker Compose** (optional, for containerized database)
+- **Docker & Docker Compose** *(optional, for PostgreSQL)*
 
-### Backend Setup
+### 1. Backend (`Helios Core`)
 
-```bash
-# 1. Navigate to backend directory
+```powershell
 cd backend
-
-# 2. Create and activate a Python virtual environment
 python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# 3. Install dependencies
+.venv\Scripts\activate
 pip install -r requirements.txt
-pip install pytest pytest-asyncio pytest-cov ruff httpx
 
-# 4. Run database migrations
 alembic upgrade head
-
-# 5. Seed initial fixtures (schemes, profiles, applications, updates)
 python scripts/seed_data.py
-
-# 6. Start development server
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Backend API will be accessible at:
-- **Base URL:** `http://localhost:8000/api/v1`
-- **Interactive Swagger Docs:** `http://localhost:8000/docs`
-- **Liveness Probe:** `http://localhost:8000/api/v1/health/live`
-- **Readiness Probe:** `http://localhost:8000/api/v1/health/ready`
+- **API Base:** `http://localhost:8000/api/v1`
+- **Swagger Docs:** `http://localhost:8000/docs`
 
-### Frontend Setup
+### 2. Frontend (`Find My Yojna`)
 
-```bash
-# 1. Navigate to frontend directory
+```powershell
 cd find-my-yojna
-
-# 2. Install dependencies
 npm ci
-
-# 3. Configure environment (points to local FastAPI backend)
-cp .env.example .env.local
-
-# 4. Run TypeScript checks
+copy .env.example .env.local
 npm run typecheck
-
-# 5. Launch Vite dev server
 npm run dev
 ```
 
-Frontend will run at `http://localhost:5173`.
-
 ---
 
-## 🧪 Testing & Quality Gates
+## Verification
 
-The backend includes a comprehensive automated test suite with **75 unit and integration tests** ensuring regression freedom, contract compatibility, and vulnerability resistance.
-
-```bash
+```powershell
+# Backend tests
 cd backend
+pytest -q
 
-# Run linting
-ruff check .
-
-# Run all test suites
-pytest -v --tb=short
+# Frontend typecheck & tests
+cd find-my-yojna
+npm run typecheck
+npm test
 ```
-
-### Test Suite Breakdown
-
-- **`test_health.py`**: Liveness and readiness probe contracts.
-- **`test_profiles.py`**: Profile retrieval, demographic updates, consent recording, and IDOR negative tests.
-- **`test_schemes.py`**: Scheme catalog filtering, pagination, "All India" logic, and search.
-- **`test_matching.py`**: Deterministic rule evaluation, demographic boundary tests, and missing requirement discovery.
-- **`test_trust_scan.py`**: Multi-layer SSRF validator (loopback, RFC 1918, AWS metadata, non-HTTP) and domain forensics.
-- **`test_vault.py`**: Document metadata, extracted field confirmations, and privacy enforcement.
-- **`test_pulse.py`**: Scheme revision retrieval and deduplication.
-- **`test_signals.py`**: Notification listing, unread filtering, and atomic mark-all-read.
-- **`test_track.py`**: Application timeline inspection and user checkpoint confirmations.
-- **`test_nova.py`**: AI safety boundaries (illegal bypass, legal representation, monetary guarantees).
-- **`test_rag_pipeline.py`**: Semantic chunking, SHA-256 deduplication, version increments, hybrid RRF retrieval, prompt injection defense, unsupported claim graceful refusal, and RAG REST endpoints.
-- **`test_security_resilience.py`**: OWASP security headers, X-Request-ID propagation, and SQLi resilience.
-
----
-
-## 🔒 Security Architecture
-
-Detailed security design and evaluation is documented in [`docs/security-audit.md`](docs/security-audit.md):
-- **SSRF Defense:** Prevents server-side requests to localhost, RFC 1918 private subnets, link-local addresses, and cloud instance metadata (`169.254.169.254`).
-- **IDOR Defense:** Strict multi-tenant authorization verifies resource ownership on all citizen data operations.
-- **SQL Injection Prevention:** 100% parameterized queries via SQLAlchemy 2.0 ORM; zero string interpolation.
-- **OWASP Security Headers:** Universal `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`.
-- **Envelope Consistency:** Universal `{ success: bool, data: T | null, error: ApiError | null }` envelope with error masking on all 4xx/5xx responses.
-
----
-
-## 📜 Documentation
-
-- [`docs/rag-implementation-audit.md`](docs/rag-implementation-audit.md): Comprehensive audit of previous vs production RAG implementation, adapters, vectors, and guardrails.
-- [`docs/frontend-contract-matrix.md`](docs/frontend-contract-matrix.md): Exhaustive contract audit between frontend TypeScript services and FastAPI endpoints.
-- [`docs/security-audit.md`](docs/security-audit.md): Full threat modeling, SSRF, IDOR, and OWASP evaluation.
-- [`docs/decision-log.md`](docs/decision-log.md): Architecture decision records (ADRs) across all phases.
-- [`docs/test-report.md`](docs/test-report.md): Execution records for all phase quality gates.
-- [`docs/tool-availability.md`](docs/tool-availability.md): Tool and MCP environment discovery notes.
