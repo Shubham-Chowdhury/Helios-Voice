@@ -129,9 +129,11 @@ async def test_in_app_only_notification_semantics(async_client: AsyncClient):
     """Verify in_app_only notifications preserve deliveryStatus on retrieval and transition read state separately."""
     import uuid
     from datetime import UTC, datetime
+
+    from sqlalchemy import delete
+
     from app.db.session import AsyncSessionLocal
     from app.models.signals import SignalNotificationRecord
-    from sqlalchemy import delete
 
     test_user = "user-synth-001"
     notif_id = f"sig-sem-{uuid.uuid4().hex[:8]}"
@@ -205,11 +207,11 @@ async def test_in_app_only_notification_semantics(async_client: AsyncClient):
 @pytest.mark.asyncio
 async def test_notification_creation_service_semantics(async_client: AsyncClient):
     """Verify create_signal_notification defaults to in_app_only with no false delivery."""
-    import uuid
-    from app.db.session import AsyncSessionLocal
-    from app.services.signals_service import create_signal_notification
-    from app.models.signals import SignalNotificationRecord
     from sqlalchemy import delete
+
+    from app.db.session import AsyncSessionLocal
+    from app.models.signals import SignalNotificationRecord
+    from app.services.signals_service import create_signal_notification
 
     user_id = "user-synth-001"
     async with AsyncSessionLocal() as session:
@@ -261,12 +263,14 @@ async def test_notification_creation_service_semantics(async_client: AsyncClient
 async def test_scheme_update_notification_targeting_isolation_and_untracking(async_client: AsyncClient):
     """Verify published scheme changes notify ONLY currently tracking citizens, honoring recipient isolation and untracking."""
     import uuid
+
+    from sqlalchemy import delete
+
+    from app.api.v1.endpoints.admin_knowledge import emit_scheme_publication_notifications
     from app.db.session import AsyncSessionLocal
+    from app.models.scheme import SchemeRecord
     from app.models.signals import SignalNotificationRecord
     from app.models.track import ApplicationRecord
-    from app.models.scheme import SchemeRecord
-    from app.api.v1.endpoints.admin_knowledge import emit_scheme_publication_notifications
-    from sqlalchemy import delete
 
     user_tracking = "user-synth-001"
     user_untracked = "user-synth-002"

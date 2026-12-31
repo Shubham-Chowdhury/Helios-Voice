@@ -21,15 +21,16 @@ Verifies the complete citizen journey:
 """
 
 import uuid
+
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
 
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal
+from app.models.scheme import SchemeRecord
 from app.models.signals import SignalNotificationRecord
 from app.models.track import ApplicationRecord
-from app.models.scheme import SchemeRecord
 
 
 @pytest.mark.asyncio
@@ -269,7 +270,7 @@ async def test_end_to_end_registration_and_change_tracking_journey(async_client:
             f"/api/v1/signals?user_id={citizen_id}",
             headers=citizen_headers,
         )
-        notif_after_get = [n for n in sig_refetch.json()["data"] if n["id"] == notif["id"]][0]
+        notif_after_get = next(n for n in sig_refetch.json()["data"] if n["id"] == notif["id"])
         assert notif_after_get["isRead"] is False, "GET /signals must not mark notifications read!"
 
         # -------------------------------------------------------------------------

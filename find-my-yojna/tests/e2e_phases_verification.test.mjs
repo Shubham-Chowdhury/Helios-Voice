@@ -21,6 +21,12 @@ const PROXY_BASE = 'http://127.0.0.1:5173/api/v1';
 const DIRECT_BACKEND = 'http://127.0.0.1:8000/api/v1';
 const ADMIN_KEY = 'helios_adm_secret_9f8b4c2e1d7a3560_prod_local';
 
+const liveServerAvailable = await fetch(`${PROXY_BASE}/health/ready`, {
+  signal: AbortSignal.timeout(1000),
+})
+  .then((r) => r.ok)
+  .catch(() => false);
+
 async function api(path, options = {}) {
   const url = `${PROXY_BASE}${path}`;
   const headers = {
@@ -40,14 +46,14 @@ async function api(path, options = {}) {
 // PHASE 2 & 4: VITE PROXY & KNOWLEDGE STORE LIFECYCLE
 // =========================================================================
 
-test('Phase 2: Vite API Proxy forwards requests to backend on port 8000', async () => {
+test('Phase 2: Vite API Proxy forwards requests to backend on port 8000', { skip: !liveServerAvailable }, async () => {
   const res = await api('/health/ready');
   assert.equal(res.status, 200);
   assert.equal(res.data.success, true);
   assert.equal(res.data.data.database, 'available');
 });
 
-test('Phase 4: Knowledge Store — Save Draft (Excluded from Citizen RAG)', async () => {
+test('Phase 4: Knowledge Store — Save Draft (Excluded from Citizen RAG)', { skip: !liveServerAvailable }, async () => {
   const uniqueToken = `draft-auto-${Date.now()}`;
   const slug = `test-draft-${Date.now()}`;
   const payload = {
@@ -106,7 +112,7 @@ test('Phase 4: Knowledge Store — Save Draft (Excluded from Citizen RAG)', asyn
   });
 });
 
-test('Phase 4: Knowledge Store — Publish, RAG propagation, Edit, and Unpublish', async () => {
+test('Phase 4: Knowledge Store — Publish, RAG propagation, Edit, and Unpublish', { skip: !liveServerAvailable }, async () => {
   const uniqueToken = `pub-auto-${Date.now()}`;
   const slug = `test-pub-${Date.now()}`;
   const payload = {
@@ -277,7 +283,7 @@ test('Phase 5: Contradictory Income Handling ("about 5 lakh" -> "above 5 lakh")'
   assert.equal(profileDraft.incomeBracket, 'above_5_lakh', 'Value was not updated upon confirmation!');
 });
 
-test('Phase 5: Database Profile Persistence & Isolation', async () => {
+test('Phase 5: Database Profile Persistence & Isolation', { skip: !liveServerAvailable }, async () => {
   const citizenId = `citizen-${Date.now()}`;
   const profilePayload = {
     displayName: 'Automated Test Citizen',

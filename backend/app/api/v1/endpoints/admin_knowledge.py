@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.core.config import settings
 from app.core.response import ApiResponse
@@ -19,13 +20,12 @@ from app.models.scheme import SchemeRecord
 from app.models.signals import SignalNotificationRecord
 from app.models.track import ApplicationRecord
 from app.models.user import UserProfileRecord
+from app.schemas.profile import UserDemographics
+from app.services.eligibility_engine import evaluate_scheme
 from app.services.rag.embeddings import get_default_embedder
 from app.services.rag.generator import GroundedRAGGenerator
 from app.services.rag.processor import compute_sha256, semantic_chunk_document
 from app.services.rag.retriever import HybridRetriever
-from app.schemas.profile import UserDemographics
-from app.services.eligibility_engine import evaluate_scheme
-from sqlalchemy.orm.attributes import flag_modified
 
 logger = logging.getLogger(__name__)
 

@@ -10,6 +10,7 @@ Live End-to-End Verification Script for Issue 1-4 & Issue 6:
 8. Clean up synthetic test records.
 """
 import uuid
+
 import httpx
 
 BASE_URL = "http://127.0.0.1:8000"

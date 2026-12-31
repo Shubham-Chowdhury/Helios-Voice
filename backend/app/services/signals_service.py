@@ -1,7 +1,7 @@
 """Signals Notification Service."""
 
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,7 +25,6 @@ async def create_signal_notification(
 ) -> SignalNotificationRecord:
     """Create a persistent signal notification record for a citizen."""
     notification_id = f"sig-{uuid.uuid4().hex[:8]}"
-    now = datetime.now(UTC)
 
     record = SignalNotificationRecord(
         id=notification_id,

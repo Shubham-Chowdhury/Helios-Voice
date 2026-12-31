@@ -10,6 +10,7 @@ Tests all 5 Live Acceptance Journeys against the running local system:
 """
 
 import uuid
+
 import httpx
 
 BASE_URL = "http://127.0.0.1:8000"

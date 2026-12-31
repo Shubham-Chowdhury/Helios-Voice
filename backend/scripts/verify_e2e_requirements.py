@@ -10,8 +10,6 @@ Validates all 7 sections of the prompt:
 """
 
 import asyncio
-import json
-import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -30,15 +28,14 @@ if str(backend_dir) not in sys.path:
     sys.path.insert(0, str(backend_dir))
 
 import httpx
-from sqlalchemy import select, func, delete
-from app.db.session import AsyncSessionLocal, engine
+from sqlalchemy import delete, func, select
+
+from app.db.session import AsyncSessionLocal
 from app.main import app
 from app.models.scheme import SchemeRecord
-from app.models.user import UserRecord, UserProfileRecord
 from app.models.signals import SignalNotificationRecord
-from app.models.rag import RAGDocumentRecord, RAGChunkRecord
+from app.models.user import UserProfileRecord, UserRecord
 from app.services.rag.generator import GroundedRAGGenerator
-from app.services.rag.retriever import HybridRetriever
 
 RESULTS = []
 
@@ -56,11 +53,11 @@ def record_test(section: str, test_name: str, passed: bool, notes: str = ""):
 async def test_section_1_voice_answers():
     print("\n=== Testing Section 1: Voice-Based Answers to Assistant Questions ===")
     from app.services.pipeline.normalizer import (
-        normalize_spoken_state,
         normalize_spoken_age,
-        normalize_spoken_occupation,
-        normalize_spoken_income,
         normalize_spoken_category,
+        normalize_spoken_income,
+        normalize_spoken_occupation,
+        normalize_spoken_state,
     )
 
     # State normalization
@@ -464,9 +461,9 @@ async def test_section_6_security_and_privacy():
     record_test("6. Security & Privacy", "Groq API key never exposed unmasked in status", pass_mask, f"Masked format: {masked_key}")
 
     # Check deterministic eligibility evaluation
-    from app.services.eligibility_engine import evaluate_scheme
-    from app.schemas.profile import UserDemographics
     from app.models.scheme import SchemeRecord
+    from app.schemas.profile import UserDemographics
+    from app.services.eligibility_engine import evaluate_scheme
     mock_scheme = SchemeRecord(
         id="pm-kisan-det",
         slug="pm-kisan-det",

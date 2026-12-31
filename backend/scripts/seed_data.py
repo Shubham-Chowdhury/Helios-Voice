@@ -80,7 +80,12 @@ async def seed_schemes(session) -> int:
         seen_ids.add(r_id)
         seen_slugs.add(r_slug)
 
-    for filename in ["mock_schemes.json", "real_schemes.json", "curated_50_schemes.json"]:
+    for filename in [
+        "mock_schemes.json",
+        "real_schemes.json",
+        "curated_50_schemes.json",
+        "synthetic_150_schemes.json",
+    ]:
         path = FIXTURES_DIR / filename
         if not path.exists():
             continue
@@ -101,7 +106,12 @@ async def seed_schemes(session) -> int:
             seen_slugs.add(slug)
             tagline = s.get("tagline") or s.get("benefitOneLine", "")
             summary = s.get("summary") or s.get("benefitOneLine", "")
-            desc = s.get("detailedDescription") or "\n".join(s.get("benefits", [])) or summary
+            desc = (
+                s.get("detailedDescription")
+                or s.get("detailed_description")
+                or "\n".join(s.get("benefits", []))
+                or summary
+            )
 
             # Benefits mapping
             raw_benefits = s.get("benefits", [])
@@ -166,22 +176,29 @@ async def seed_schemes(session) -> int:
                         "isMandatory": False,
                     })
 
+            is_synthetic = s.get(
+                "isSyntheticRecord",
+                s.get("is_synthetic_record", filename == "synthetic_150_schemes.json"),
+            )
             record = SchemeRecord(
                 id=s["id"],
                 slug=slug,
                 title=title,
-                short_code=s.get("shortCode"),
+                short_code=s.get("shortCode") or s.get("short_code"),
                 tagline=tagline,
                 summary=summary,
                 detailed_description=desc,
-                category=s.get("category", "other"),
+                category=s.get("category", "other").lower(),
                 jurisdiction=s.get("jurisdiction", "central"),
                 state=s.get("state"),
-                target_audience=s.get("targetAudience") or s.get("targetOccupations", []),
+                target_audience=s.get("targetAudience")
+                or s.get("target_audience")
+                or s.get("targetOccupations", []),
                 benefits=benefits,
-                eligibility_rules=rules,
-                required_documents=docs,
-                deadline_info=s.get("deadlineInfo", {"hasDeadline": False, "isOngoing": True}),
+                eligibility_rules=rules or s.get("eligibility_rules", []),
+                required_documents=docs or s.get("required_documents", []),
+                deadline_info=s.get("deadlineInfo")
+                or s.get("deadline_info", {"hasDeadline": False, "isOngoing": True}),
                 official_source=official_source,
                 tags=s.get("tags") or s.get("targetOccupations", []),
                 is_featured=s.get("isFeatured") or s.get("isPopular", False),
@@ -189,7 +206,7 @@ async def seed_schemes(session) -> int:
                     s.get("popularityScore", 85.0 if s.get("isPopular") else 50.0)
                 ),
                 published_at=parse_iso(s.get("publishedAt")),
-                is_synthetic_record=s.get("isSyntheticRecord", False),
+                is_synthetic_record=bool(is_synthetic),
             )
             session.add(record)
             count += 1
@@ -494,6 +511,8 @@ async def main():
         await session.flush()
         apps = await seed_applications(session)
         await session.flush()
+
+    async with AsyncSessionLocal() as session, session.begin():
         rag_chunks = await seed_rag(session)
         await session.flush()
 

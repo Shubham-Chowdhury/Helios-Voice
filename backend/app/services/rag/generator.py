@@ -204,8 +204,11 @@ class GroundedRAGGenerator:
         }
         import inspect
         sig = inspect.signature(self.retriever.search)
-        if "source_name" in sig.parameters or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
-            search_kwargs["source_name"] = source_name if source_name is not None else "our_knowledge_store"
+        if source_name is not None and (
+            "source_name" in sig.parameters
+            or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
+        ):
+            search_kwargs["source_name"] = source_name
 
         results = await self.retriever.search(
             session=session,

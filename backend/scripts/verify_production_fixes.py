@@ -4,12 +4,12 @@
 3. Knowledge Store Draft save & Publish live without backend restart (No 'Failed to fetch', drafts excluded from RAG).
 """
 
-import sys
-import os
 import json
-import uuid
-import urllib.request
+import os
+import sys
 import urllib.error
+import urllib.request
+import uuid
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -62,11 +62,11 @@ print("=" * 70)
 # Test 1: Python normalizer unit assertions
 # -------------------------------------------------------------------------
 from app.services.pipeline.normalizer import (
-    normalize_spoken_state,
     normalize_spoken_age,
-    normalize_spoken_occupation,
-    normalize_spoken_income,
     normalize_spoken_category,
+    normalize_spoken_income,
+    normalize_spoken_occupation,
+    normalize_spoken_state,
 )
 
 assert_test("1.1 Spoken State 'Assam'", normalize_spoken_state("Assam") == "Assam")

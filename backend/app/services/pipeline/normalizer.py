@@ -9,7 +9,6 @@ Canonical normalizer for spoken and typed citizen profile responses across:
 """
 
 import re
-from typing import Any
 
 ALL_INDIAN_STATES = {
     "andhra pradesh": "Andhra Pradesh",

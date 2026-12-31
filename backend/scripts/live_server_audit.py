@@ -1,13 +1,12 @@
 """Live System Startup, Repair, and End-to-End Verification against running servers."""
 
-import asyncio
 import json
 import os
 import sys
+import urllib.error
+import urllib.request
 import uuid
 from datetime import datetime
-import urllib.request
-import urllib.error
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

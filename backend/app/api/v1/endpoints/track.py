@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import select
@@ -16,7 +17,6 @@ from app.models.scheme import SchemeRecord
 from app.models.track import ApplicationRecord
 from app.models.user import UserProfileRecord, UserRecord
 from app.schemas.profile import UserDemographics
-from app.services.eligibility_engine import evaluate_scheme
 from app.schemas.track import (
     ApplicationRecordResponse,
     AssessmentResponse,
@@ -30,6 +30,7 @@ from app.schemas.track import (
     UpdatePreparationRequest,
     WithdrawRegistrationRequest,
 )
+from app.services.eligibility_engine import evaluate_scheme
 
 router = APIRouter()
 
@@ -533,7 +534,7 @@ async def get_assessment(
 
     enforce_owner_or_demo(record.user_id, request)
 
-    scheme = await db.get(SchemeRecord, record.scheme_id)
+    await db.get(SchemeRecord, record.scheme_id)
     assessment = dict(record.eligibility_assessment or {})
 
     caveats = [
