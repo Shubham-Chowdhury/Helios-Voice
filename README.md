@@ -4,6 +4,7 @@
 
 ### Voice-First Citizen Welfare Discovery, Deterministic Eligibility & Application Tracking Platform
 
+[![Live Demo](https://img.shields.io/badge/Live-helios--voice--web.onrender.com-000000?style=for-the-badge&logo=render&logoColor=white)](https://helios-voice-web.onrender.com/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
@@ -13,7 +14,7 @@
 
 *Combines a voice-first multilingual React + TypeScript interface (**Find My Yojna**) with a modular FastAPI backend (**Helios Core**) for deterministic welfare eligibility, scam-link forensics, and grounded AI assistance.*
 
-[Voice-First Experience](#voice-first-experience) · [Architecture](#architecture) · [Core Domains](#core-domains) · [Quick Start](#quick-start)
+[Live App](https://helios-voice-web.onrender.com/) · [API Docs](https://helios-voice-api.onrender.com/docs) · [Voice-First Experience](#voice-first-experience) · [Architecture](#architecture) · [Core Domains](#core-domains) · [Quick Start](#quick-start)
 
 </div>
 
@@ -66,6 +67,7 @@ Helios-Voice/
 │   │   └── voice/             # Speech recognition, synthesis & language detection
 ├── docs/                      # Architecture, contracts, security & QA reports
 ├── scripts/                   # Catalog export & ingestion scripts
+├── render.yaml                # Render Blueprint (API + Static Web)
 └── docker-compose.yml         # Local FastAPI + PostgreSQL 16 stack
 ```
 
